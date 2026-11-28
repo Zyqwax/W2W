@@ -10,7 +10,7 @@ function listTitle(list, ownerName, t) {
   return list.name || t("lists.customHelp");
 }
 
-function PublicMovieCard({ movie, ownerWatchedLabel, viewerWatchedLabel, viewerListLabel }) {
+export function PublicMovieCard({ movie, ownerWatchedLabel, viewerWatchedLabel, viewerListLabel }) {
   const poster = movie?.posterPath || movie?.poster_path;
   const rating = movie?.rating || movie?.voteAverage || movie?.vote_average;
 

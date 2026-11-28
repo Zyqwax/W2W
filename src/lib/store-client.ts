@@ -4,10 +4,26 @@ type Constraint = { kind: "where"; filter: Filter } | { kind: "order"; field: st
 type DocRecord = { id: string; data: Record<string, any> };
 
 const API = "/api/data";
-const COLLECTION_POLL_MS = 4000;
+const DATA_POLL_MS = 30000;
+const CHAT_POLL_MS = 5000;
 const REQUEST_CACHE_MS = 1200;
 const inFlightReads = new Map<string, Promise<unknown>>();
 const recentReads = new Map<string, { expiresAt: number; value: unknown }>();
+const refreshSubscribers = new Set<() => void>();
+let refreshScheduled = false;
+let cacheGeneration = 0;
+
+function refreshAfterWrite() {
+  cacheGeneration++;
+  recentReads.clear();
+  inFlightReads.clear();
+  if (refreshScheduled) return;
+  refreshScheduled = true;
+  queueMicrotask(() => {
+    refreshScheduled = false;
+    refreshSubscribers.forEach((refresh) => refresh());
+  });
+}
 
 function makeUrl(ref: Ref) {
   const params = new URLSearchParams({ path: ref.path });
@@ -35,13 +51,16 @@ async function request(url: string, init?: RequestInit) {
   };
   if (method !== "GET") {
     const value = await execute();
-    recentReads.clear();
+    refreshAfterWrite();
     return value;
   }
+  const generation = cacheGeneration;
   const pending = execute().then((value) => {
-    recentReads.set(url, { value, expiresAt: Date.now() + REQUEST_CACHE_MS });
+    if (generation === cacheGeneration) recentReads.set(url, { value, expiresAt: Date.now() + REQUEST_CACHE_MS });
     return value;
-  }).finally(() => inFlightReads.delete(url));
+  }).finally(() => {
+    if (inFlightReads.get(url) === pending) inFlightReads.delete(url);
+  });
   inFlightReads.set(url, pending);
   return pending;
 }
@@ -104,7 +123,10 @@ export async function getDocs(ref: Ref) {
 export function onSnapshot(ref: Ref, next: (snapshot: any) => void, error?: (error: unknown) => void) {
   let active = true;
   let previous = "";
+  let readVersion = 0;
   const read = async () => {
+    if (!active || (typeof document !== "undefined" && document.hidden)) return;
+    const version = ++readVersion;
     try {
       let snapshot: any;
       let serialized: string;
@@ -115,17 +137,31 @@ export function onSnapshot(ref: Ref, next: (snapshot: any) => void, error?: (err
         snapshot = await getDocs(ref);
         serialized = JSON.stringify(snapshot.docs.map((item: any) => ({ id: item.id, data: item.data() })));
       }
-      if (active && serialized !== previous) {
+      if (active && version === readVersion && serialized !== previous) {
         previous = serialized;
         next(snapshot);
       }
     } catch (cause) {
-      if (active) error?.(cause);
+      if (active && version === readVersion) error?.(cause);
     }
   };
+  const onVisibilityChange = () => {
+    if (!document.hidden) {
+      recentReads.clear();
+      void read();
+    }
+  };
+  const refresh = () => { void read(); };
+  refreshSubscribers.add(refresh);
+  if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisibilityChange);
   void read();
-  const timer = setInterval(read, COLLECTION_POLL_MS);
-  return () => { active = false; clearInterval(timer); };
+  const timer = setInterval(read, ref.path.startsWith("chats") ? CHAT_POLL_MS : DATA_POLL_MS);
+  return () => {
+    active = false;
+    clearInterval(timer);
+    refreshSubscribers.delete(refresh);
+    if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisibilityChange);
+  };
 }
 
 export function setDoc(ref: Ref, data: Record<string, any>, options?: { merge?: boolean; createOnly?: boolean }) {

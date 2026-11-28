@@ -264,8 +264,15 @@ async function writeDocument(path: string, data: Record<string, any>, createOnly
     return { id: row.movieId, data: { movieId: row.movieId, isWatched: row.isWatched, watchedAt: row.watchedAt, watchHistory: row.watchHistory, rating: row.rating, review: row.review, updatedAt: row.updatedAt } };
   }
   if (p[0] === "users" && p[2] === "friends" && p.length === 4) {
-    const [row] = await db.insert(friends).values({ userId: p[1], friendUserId: p[3], createdAt: asDate(data.addedAt) }).onConflictDoUpdate({ target: [friends.userId, friends.friendUserId], set: { createdAt: asDate(data.addedAt) } }).returning();
-    return { id: row.friendUserId, data: { uid: row.friendUserId, displayName: data.displayName, photoURL: data.photoURL, addedAt: row.createdAt } };
+    if (p[1] === p[3]) throw new Error("Cannot add yourself as a friend");
+    const createdAt = asDate(data.addedAt);
+    await db.transaction(async (tx) => {
+      await tx.insert(friends).values([
+        { userId: p[1], friendUserId: p[3], createdAt },
+        { userId: p[3], friendUserId: p[1], createdAt },
+      ]).onConflictDoNothing();
+    });
+    return { id: p[3], data: { uid: p[3], addedAt: createdAt } };
   }
   if (p[0] === "chats" && p.length === 2) {
     const values = { id: p[1], participants: Array.isArray(data.participants) ? data.participants : [], lastMessage: data.lastMessage ?? null, lastMessageAt: data.lastMessageAt ? asDate(data.lastMessageAt) : null, lastMessageSenderId: data.lastMessageSenderId || null, unreadBy: Array.isArray(data.unreadBy) ? data.unreadBy : [], updatedAt: new Date() };
@@ -327,7 +334,10 @@ export async function DELETE(request: NextRequest) {
       if (p[3] === "wishlist") await db.delete(wishlist).where(and(eq(wishlist.userId, p[1]), eq(wishlist.movieId, p[5])));
       else await db.delete(listMovies).where(and(eq(listMovies.userId, p[1]), eq(listMovies.listId, p[3]), eq(listMovies.movieId, p[5])));
     } else if (p[0] === "users" && p[2] === "watchLog" && p.length === 4) await db.delete(watchLogs).where(and(eq(watchLogs.userId, p[1]), eq(watchLogs.movieId, p[3])));
-    else if (p[0] === "users" && p[2] === "friends" && p.length === 4) await db.delete(friends).where(and(eq(friends.userId, p[1]), eq(friends.friendUserId, p[3])));
+    else if (p[0] === "users" && p[2] === "friends" && p.length === 4) await db.transaction(async (tx) => {
+      await tx.delete(friends).where(and(eq(friends.userId, p[1]), eq(friends.friendUserId, p[3])));
+      await tx.delete(friends).where(and(eq(friends.userId, p[3]), eq(friends.friendUserId, p[1])));
+    });
     else if (p[0] === "chats" && p[2] === "messages" && p.length === 4) await db.delete(messages).where(and(eq(messages.chatId, p[1]), eq(messages.id, p[3])));
     else if (p[0] === "chats" && p.length === 2) await db.delete(chats).where(eq(chats.id, p[1]));
     else return Response.json({ error: "Unsupported document path" }, { status: 400 });

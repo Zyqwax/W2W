@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Film } from "lucide-react";
 import PublicProfileHeader from "@/components/pages/public-profile/PublicProfileHeader";
 import PublicStats from "@/components/pages/public-profile/PublicStats";
+import CompareMovies from "@/components/pages/public-profile/CompareMovies";
 import PublicListGrid from "@/components/pages/public-profile/PublicListGrid";
 import PageLoading from "@/components/ui/PageLoading";
 
@@ -36,6 +37,9 @@ export default function PublicProfileView({
   ownerName,
   publicLists,
   publicListMovies,
+  myMovies,
+  moviesLoading,
+  language,
   copyingListId,
   copyStatus,
   onBack,
@@ -56,6 +60,7 @@ export default function PublicProfileView({
       />
       <PublicStats lists={publicLists} listMovies={publicListMovies} t={t} />
       <section className="mx-auto w-full max-w-5xl px-4 py-3 sm:px-6 md:px-8">
+        <CompareMovies ownerName={ownerName} publicLists={publicLists} publicListMovies={publicListMovies} myMovies={myMovies} moviesLoading={moviesLoading} language={language} t={t} />
         <PublicListGrid
           targetUid={targetUid}
           ownerName={ownerName}

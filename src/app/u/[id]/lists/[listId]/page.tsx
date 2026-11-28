@@ -8,7 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useAppData } from "@/context/AppDataContext";
 import { useRouter } from "next/navigation";
 import { db } from "@/lib/db-client";
-import { fetchAndCacheMovie } from "@/lib/tmdb";
+import { fetchAndCacheMovies } from "@/lib/tmdb";
 import { getLanguageConfig, translate } from "@/lib/i18n";
 import PublicListDetailView from "@/components/pages/public-profile/PublicListDetailView";
 import PageLoading from "@/components/ui/PageLoading";
@@ -38,7 +38,7 @@ export default function PublicListDetailPage(props: { params: Promise<{ id: stri
   const [ownerName, setOwnerName] = useState("User");
   const [rawMovies, setRawMovies] = useState([]);
   const [watchedIds, setWatchedIds] = useState([]);
-  const [movies, setMovies] = useState([]);
+  const [localizedMovies, setLocalizedMovies] = useState([]);
   const [series, setSeries] = useState<any[]>([]);
   useEffect(() => {
     if (!user || !list || list === false) return;
@@ -112,31 +112,22 @@ export default function PublicListDetailPage(props: { params: Promise<{ id: stri
   useEffect(() => {
     let active = true;
     const { tmdb } = getLanguageConfig(language);
-    Promise.all(rawMovies.map(async (savedMovie) => {
-      const movieId = savedMovie.movieId || savedMovie.id;
-      const normalizedMovieId = String(movieId);
-      const localizedMovie = await fetchAndCacheMovie(movieId, tmdb, region);
-      return localizedMovie
-        ? {
-            ...savedMovie,
-            ...localizedMovie,
-            id: normalizedMovieId,
-            ownerWatched: watchedIds.includes(normalizedMovieId),
-            viewerWatched: viewerWatchedSet.has(normalizedMovieId),
-            inViewerList: viewerListSet.has(normalizedMovieId),
-          }
-        : {
-            ...savedMovie,
-            id: normalizedMovieId,
-            ownerWatched: watchedIds.includes(normalizedMovieId),
-            viewerWatched: viewerWatchedSet.has(normalizedMovieId),
-            inViewerList: viewerListSet.has(normalizedMovieId),
-          };
-    })).then((nextMovies) => {
-      if (active) setMovies(nextMovies);
+    fetchAndCacheMovies(rawMovies.map((movie) => movie.movieId || movie.id), tmdb, region).then((localized) => {
+      if (!active) return;
+      setLocalizedMovies(rawMovies.map((movie) => {
+        const id = String(movie.movieId || movie.id);
+        return { ...movie, ...(localized.get(id) || {}), id };
+      }));
     });
     return () => { active = false; };
-  }, [language, rawMovies, region, viewerListSet, viewerWatchedSet, watchedIds]);
+  }, [language, rawMovies, region]);
+
+  const movies = useMemo(() => localizedMovies.map((movie) => ({
+    ...movie,
+    ownerWatched: watchedIds.includes(String(movie.id)),
+    viewerWatched: viewerWatchedSet.has(String(movie.id)),
+    inViewerList: viewerListSet.has(String(movie.id)),
+  })), [localizedMovies, watchedIds, viewerWatchedSet, viewerListSet]);
 
   if (authLoading || !user || loading || (list && moviesLoading)) return <LoadingState />;
   if (list === false || !list) return <NotFoundState t={t} />;

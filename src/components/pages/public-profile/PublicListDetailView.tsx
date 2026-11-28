@@ -1,3 +1,8 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import ListSortSelect from "@/components/pages/list-detail/ListSortSelect";
+import { sortListItems, type ListSort } from "@/lib/list-sort";
 import SeriesCard from "@/components/tv/SeriesCard";
 import Link from "next/link";
 import { ArrowLeft, Globe2 } from "lucide-react";
@@ -20,6 +25,11 @@ export default function PublicListDetailView({
   t,
 }) {
   const title = listTitle(list, ownerName, t);
+  const [sort, setSort] = useState<ListSort>("default");
+  const movieOnly = series.length === 0;
+  const effectiveSort = !movieOnly && sort.startsWith("release-") ? "default" : sort;
+  const sortedMovies = useMemo(() => sortListItems(movies, effectiveSort, language), [movies, effectiveSort, language]);
+  const sortedSeries = useMemo(() => sortListItems(series.map((item) => ({ ...item, name: item.series.name })), effectiveSort, language), [series, effectiveSort, language]);
 
   return (
     <main className="mx-auto min-h-full max-w-7xl px-4 pb-24 pt-8 text-text md:px-8 md:pt-12">
@@ -50,9 +60,10 @@ export default function PublicListDetailView({
         </div>
       </header>
 
+      <ListSortSelect value={effectiveSort} onChange={setSort} language={language} movieOnly={movieOnly} />
       {(movies.length > 0 || !series.length) && (
         <ListMovieGrid
-          movies={movies}
+          movies={sortedMovies}
           language={language}
           ownerWatchedLabel={`${ownerName || "Arkadaş"} izledi`}
           viewerWatchedLabel="Sen izledin"
@@ -60,6 +71,7 @@ export default function PublicListDetailView({
           watchedLabel={t("profile.watched")}
           t={t}
           isWatchedList={list.id === "watched"}
+          groupByWatchedMonth={effectiveSort === "default"}
         />
       )}
       {series.length > 0 && (
@@ -68,7 +80,7 @@ export default function PublicListDetailView({
             {language === "tr" ? "Diziler" : "Series"}
           </h2>
           <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-            {series.map(({ series: show }) => (
+            {sortedSeries.map(({ series: show }) => (
               <SeriesCard key={show.id} show={show} tr={language === "tr"} />
             ))}
           </div>

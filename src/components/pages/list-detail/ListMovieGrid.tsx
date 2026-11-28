@@ -41,6 +41,7 @@ export interface ListMovieGridProps {
   t: (key: string, values?: Record<string, any>) => string;
   onRemove?: (movieId: any) => void;
   isWatchedList?: boolean;
+  groupByWatchedMonth?: boolean;
 }
 
 export default function ListMovieGrid({
@@ -53,6 +54,7 @@ export default function ListMovieGrid({
   t,
   onRemove,
   isWatchedList = false,
+  groupByWatchedMonth = true,
 }: ListMovieGridProps) {
   if (!movies.length) {
     return (
@@ -78,7 +80,7 @@ export default function ListMovieGrid({
     );
   }
 
-  const shouldGroupByMonth = isWatchedList;
+  const shouldGroupByMonth = isWatchedList && groupByWatchedMonth;
   const groups: Record<string, { label: string | null; movies: any[] }> = shouldGroupByMonth
     ? movies.reduce<Record<string, { label: string | null; movies: any[] }>>((result, movie) => {
         const date = dateValue(movie.watchedAt || movie.watchDate);

@@ -13,6 +13,8 @@ import { getLanguageConfig, translate } from "@/lib/i18n";
 import ListHeader from "@/components/pages/list-detail/ListHeader";
 import ListMovieGrid from "@/components/pages/list-detail/ListMovieGrid";
 import PageLoading from "@/components/ui/PageLoading";
+import ListSortSelect from "@/components/pages/list-detail/ListSortSelect";
+import { sortListItems, type ListSort } from "@/lib/list-sort";
 import Skeleton from "@/components/ui/Skeleton";
 
 export default function ListDetailPage() {
@@ -22,11 +24,11 @@ export default function ListDetailPage() {
   const t = (key: string, values?: Record<string, any>) =>
     translate(language, key, values);
 
+  const [sort, setSort] = useState<ListSort>("default");
   const [list, setList] = useState(null);
   const [rawMovies, setRawMovies] = useState([]);
   const [watchedIds, setWatchedIds] = useState([]);
   const [watchLogs, setWatchLogs] = useState({});
-  const [wishlistFilter, setWishlistFilter] = useState("all");
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [listLoaded, setListLoaded] = useState(false);
@@ -178,19 +180,22 @@ export default function ListDetailPage() {
   }, [language, listLoaded, moviesLoaded, rawMovies, region]);
 
   const displayMovies = useMemo(
-    () =>
-      movies
-        .map((movie) => ({
-          ...movie,
-          ...(watchLogs[movie.id] || {}),
-          isWatched: watchedIds.includes(movie.id),
-        }))
-        .filter(
-          (movie) =>
-            id !== "wishlist" || wishlistFilter === "all" || !movie.isWatched,
-        ),
-    [id, movies, watchLogs, watchedIds, wishlistFilter],
+    () => movies.map((movie) => ({
+      ...movie,
+      ...(watchLogs[movie.id] || {}),
+      isWatched: watchedIds.includes(movie.id),
+    })),
+    [movies, watchLogs, watchedIds],
   );
+
+  const movieOnly = (id === "wishlist" || id === "watched") ? mediaTab === "movie" : tvItems.length === 0;
+  const effectiveSort = !movieOnly && sort.startsWith("release-") ? "default" : sort;
+  const sortedMovies = useMemo(() => sortListItems(displayMovies, effectiveSort, language), [displayMovies, effectiveSort, language]);
+  const sortedTvItems = useMemo(() => {
+    if (effectiveSort === "default") return tvItems;
+    const ordered = sortListItems(tvItems.map((item) => ({ ...item, name: item.series.name })), effectiveSort, language);
+    return ordered;
+  }, [tvItems, effectiveSort, language]);
 
   if (authLoading || !user) return <PageLoading />;
   if (loading)
@@ -242,7 +247,6 @@ export default function ListDetailPage() {
         }
         language={language}
         t={t}
-        onEdit={() => router.push("/lists")}
       />
       {(id === "wishlist" || id === "watched") && (
         <div
@@ -270,43 +274,18 @@ export default function ListDetailPage() {
           ))}
         </div>
       )}
-      {id === "wishlist" && mediaTab === "movie" && (
-        <div
-          className="mb-6 flex flex-wrap gap-2"
-          role="group"
-          aria-label={
-            language === "tr" ? "Wishlist filtresi" : "Watchlist filter"
-          }
-        >
-          {[
-            { value: "all", label: language === "tr" ? "Tümü" : "All" },
-            {
-              value: "unwatched",
-              label: language === "tr" ? "İzlemediklerim" : "Unwatched",
-            },
-          ].map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              onClick={() => setWishlistFilter(option.value)}
-              aria-pressed={wishlistFilter === option.value}
-              className={`min-h-10 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${wishlistFilter === option.value ? "border-accent bg-accent text-bg" : "border-border text-muted hover:border-accent hover:text-text"}`}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-      )}
+      <ListSortSelect value={effectiveSort} onChange={setSort} language={language} movieOnly={movieOnly} />
       {(mediaTab === "movie" || (id !== "wishlist" && id !== "watched")) &&
         (displayMovies.length > 0 ||
           ((id === "wishlist" || id === "watched") && mediaTab === "movie") ||
           (!tvLoading && !tvItems.length)) && (
           <ListMovieGrid
-            movies={displayMovies}
+            movies={sortedMovies}
             language={language}
             watchedLabel={t("profile.watched")}
             t={t}
             isWatchedList={id === "watched"}
+            groupByWatchedMonth={effectiveSort === "default"}
           />
         )}
       {tvLoading && (
@@ -341,7 +320,7 @@ export default function ListDetailPage() {
               {language === "tr" ? "Diziler" : "Series"}
             </h2>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-              {tvItems.map(({ series, state, watchedCount }) => (
+              {sortedTvItems.map(({ series, state, watchedCount }) => (
                 <SeriesCard
                   key={series.id}
                   show={series}

@@ -1,7 +1,7 @@
 "use client";
 
 import dayjs from "dayjs";
-import { Globe2, Lock, Pencil, Share2 } from "lucide-react";
+import { Globe2, Lock, Share2 } from "lucide-react";
 import Link from "next/link";
 import { getLanguageConfig } from "@/lib/i18n";
 
@@ -17,7 +17,7 @@ function createdDate(value, language) {
   return dayjs(date).locale(getLanguageConfig(language).dayjs).format("D MMM YYYY");
 }
 
-export default function ListHeader({ list, count, language, t, onEdit }) {
+export default function ListHeader({ list, count, language, t }) {
   const isPrivate = list.visibility === "private";
   const title = listTitle(list, t);
   const date = createdDate(list.createdAt, language);
@@ -75,14 +75,6 @@ export default function ListHeader({ list, count, language, t, onEdit }) {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={onEdit}
-            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-border px-3 text-sm text-muted transition-colors hover:border-accent/40 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            <Pencil size={14} aria-hidden="true" />
-            {t("lists.rename")}
-          </button>
           <button
             type="button"
             onClick={handleShare}

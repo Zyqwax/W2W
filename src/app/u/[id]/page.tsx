@@ -20,7 +20,7 @@ import PublicProfileView, {
   PublicProfileLoading,
   PublicProfileNotFound,
 } from "@/components/pages/public-profile/PublicProfileView";
-import { fetchAndCacheMovie } from "@/lib/tmdb";
+import { fetchAndCacheMovies } from "@/lib/tmdb";
 import { getLanguageConfig, translate } from "@/lib/i18n";
 import { generateListId } from "@/lib/user-lists";
 
@@ -28,16 +28,16 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
   const params = use(props.params);
   const targetUid = params.id;
   const { user, loading: authLoading, language, region } = useAuth();
-  const { movies: myMovies, watchedMovieIds, listMovies } = useAppData();
+  const { movies: myMovies, moviesLoading, watchedMovieIds, listMovies } = useAppData();
   const router = useRouter();
   const [targetUser, setTargetUser] = useState(null);
   const [isFriend, setIsFriend] = useState(false);
   const [loading, setLoading] = useState(true);
   const [publicLists, setPublicLists] = useState([]);
-  const [publicListMovies, setPublicListMovies] = useState({});
+  const [localizedListMovies, setLocalizedListMovies] = useState({});
   const [rawPublicListMovies, setRawPublicListMovies] = useState({});
-  const [publicWatchedMovies, setPublicWatchedMovies] = useState([]);
-  const [publicWatchedIds, setPublicWatchedIds] = useState([]);
+  const publicWatchedMovies = useMemo(() => rawPublicListMovies["watched"] || [], [rawPublicListMovies]);
+  const publicWatchedIds = useMemo(() => new Set(publicWatchedMovies.map((movie) => String(movie.id))), [publicWatchedMovies]);
   const [copyingListId, setCopyingListId] = useState(null);
   const [copyStatus, setCopyStatus] = useState({ id: null, state: "idle" });
   const viewerWatchedSet = useMemo(() => new Set((watchedMovieIds || []).map((movieId) => String(movieId))), [watchedMovieIds]);
@@ -50,6 +50,15 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
     const otherLists = publicLists.filter((list) => list.id !== "watched");
     return storedWatchedList ? [...otherLists, storedWatchedList] : otherLists;
   }, [publicLists]);
+
+  const publicListMovies = useMemo(() => Object.fromEntries(
+    Object.entries(localizedListMovies).map(([listId, movies]: [string, any[]]) => [listId, movies.map((movie) => ({
+      ...movie,
+      ownerWatched: publicWatchedIds.has(String(movie.id)),
+      viewerWatched: viewerWatchedSet.has(String(movie.id)),
+      inViewerList: viewerListSet.has(String(movie.id)),
+    }))]),
+  ), [localizedListMovies, publicWatchedIds, viewerWatchedSet, viewerListSet]);
 
   // ── Authentication and subscriptions ────────────────────────────────────
   useEffect(() => {
@@ -102,23 +111,9 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
           listMovieUnsubscribes.set(list.id, unsubscribeMovies);
         });
       });
-      const unsubscribePublicWatchLog = onSnapshot(
-        collection(db, "users", targetUid, "lists", "watched", "movies"),
-        (snapshot) => {
-          const watchedMovies = snapshot.docs
-            .map((item) => {
-              const data = item.data();
-              return { ...data, id: item.id, movieId: String(data.movieId || item.id) };
-            });
-          setPublicWatchedMovies(watchedMovies);
-          setPublicWatchedIds(watchedMovies.map((movie) => movie.id));
-        },
-        () => { setPublicWatchedMovies([]); setPublicWatchedIds([]); },
-      );
       return () => {
         unsubscribeFriend();
         unsubscribePublicLists();
-        unsubscribePublicWatchLog();
         listMovieUnsubscribes.forEach((unsubscribe) => unsubscribe());
       };
     }
@@ -127,55 +122,31 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
   useEffect(() => {
     let active = true;
     const { tmdb } = getLanguageConfig(language);
-    Promise.all(visiblePublicLists.map(async (list) => {
-      const sourceMovies = list.id === "watched" ? publicWatchedMovies : rawPublicListMovies[list.id] || [];
-      const localizedMovies = await Promise.all(sourceMovies.map(async (savedMovie) => {
-        const movieId = savedMovie.movieId || savedMovie.id;
-        const normalizedMovieId = String(movieId);
-        const localizedMovie = await fetchAndCacheMovie(movieId, tmdb, region);
-        return localizedMovie
-          ? {
-              ...savedMovie,
-              ...localizedMovie,
-              id: normalizedMovieId,
-              ownerWatched: publicWatchedIds.includes(normalizedMovieId),
-              viewerWatched: viewerWatchedSet.has(normalizedMovieId),
-              inViewerList: viewerListSet.has(normalizedMovieId),
-            }
-          : {
-              ...savedMovie,
-              id: normalizedMovieId,
-              ownerWatched: publicWatchedIds.includes(normalizedMovieId),
-              viewerWatched: viewerWatchedSet.has(normalizedMovieId),
-              inViewerList: viewerListSet.has(normalizedMovieId),
-            };
-      }));
-      return [list.id, localizedMovies];
-    })).then((entries) => {
-      if (active) setPublicListMovies(Object.fromEntries(entries));
+    const loadedLists = visiblePublicLists.filter((list) => Object.prototype.hasOwnProperty.call(rawPublicListMovies, list.id));
+    const ids = loadedLists.flatMap((list) => rawPublicListMovies[list.id].map((movie) => movie.movieId || movie.id));
+    fetchAndCacheMovies(ids, tmdb, region).then((localized) => {
+      if (!active) return;
+      setLocalizedListMovies(Object.fromEntries(loadedLists.map((list) => [list.id,
+        rawPublicListMovies[list.id].map((movie) => {
+          const id = String(movie.movieId || movie.id);
+          return { ...movie, ...(localized.get(id) || {}), id };
+        }),
+      ])));
     });
     return () => { active = false; };
-  }, [language, publicWatchedIds, publicWatchedMovies, rawPublicListMovies, region, viewerListSet, viewerWatchedSet, visiblePublicLists]);
+  }, [language, rawPublicListMovies, region, visiblePublicLists]);
 
   // ── Controller actions ─────────────────────────────────────────────────
   const handleToggleFriend = async () => {
     try {
       const friendRef = doc(db, "users", user.uid, "friends", targetUid);
-      const reverseFriendRef = doc(db, "users", targetUid, "friends", user.uid);
       if (isFriend) {
         await deleteDoc(friendRef);
-        await deleteDoc(reverseFriendRef);
       } else {
         await setDoc(friendRef, {
           uid: targetUid,
           displayName: targetUser.displayName || "",
           photoURL: targetUser.photoURL || "",
-          addedAt: serverTimestamp(),
-        });
-        await setDoc(reverseFriendRef, {
-          uid: user.uid,
-          displayName: user.displayName || "",
-          photoURL: user.photoURL || "",
           addedAt: serverTimestamp(),
         });
       }
@@ -263,6 +234,9 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
       t={t}
       publicLists={visiblePublicLists}
       publicListMovies={publicListMovies}
+      myMovies={myMovies}
+      moviesLoading={moviesLoading}
+      language={language}
     />
   );
 }

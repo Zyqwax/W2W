@@ -20,7 +20,7 @@ export function generateListId(length: number = LIST_ID_LENGTH): string {
 
 export const DEFAULT_LISTS: Record<string, UserList> = {
   wishlist: { id: "wishlist", name: "Wishlist", type: "default", visibility: "public", showOnHome: true },
-  watched: { id: "watched", name: "Watched", type: "default", visibility: "private", showOnHome: false },
+  watched: { id: "watched", name: "Watched", type: "default", visibility: "public", showOnHome: false },
 };
 
 export function listRef(uid: string, listId: string) {
