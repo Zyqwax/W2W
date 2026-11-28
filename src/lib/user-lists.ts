@@ -40,7 +40,7 @@ export function watchLogRef(uid: string, movieId: string | number) {
 }
 
 export async function ensureDefaultLists(uid: string): Promise<void> {
-  await Promise.all(Object.values(DEFAULT_LISTS).map((list) => setDoc(listRef(uid, list.id), list, { merge: true })));
+  await Promise.all(Object.values(DEFAULT_LISTS).map((list) => setDoc(listRef(uid, list.id), list, { createOnly: true })));
 }
 
 export async function getUserMovieState(uid: string, movieId: string | number): Promise<UserMovieState | null> {

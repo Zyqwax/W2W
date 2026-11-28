@@ -65,30 +65,6 @@ export default function PublicListDetailPage(props: { params: Promise<{ id: stri
       if (snapshot.exists()) setOwnerName(snapshot.data()?.displayName || "User");
     });
 
-    if (listId === "watched") {
-      return onSnapshot(
-        collection(db, "users", targetUid, "watchLog"),
-        (snapshot) => {
-          const watchedMovies = snapshot.docs
-            .filter((item) => item.data()?.isWatched)
-            .map((item) => {
-              const data = item.data();
-              return { ...data, id: item.id, movieId: String(data.movieId || item.id) };
-            });
-          setList({ id: "watched", name: "Watched", type: "default", visibility: "public" });
-          setRawMovies(watchedMovies);
-          setMoviesLoading(false);
-          setLoading(false);
-        },
-        () => {
-          setList(false);
-          setRawMovies([]);
-          setMoviesLoading(false);
-          setLoading(false);
-        },
-      );
-    }
-
     const unsubscribe = onSnapshot(
       doc(db, "users", targetUid, "lists", listId),
       (snapshot) => {
@@ -111,8 +87,9 @@ export default function PublicListDetailPage(props: { params: Promise<{ id: stri
   useEffect(() => {
     if (!user || !targetUid || user.uid === targetUid) return undefined;
     return onSnapshot(
-      collection(db, "users", targetUid, "watchLog"),
-      (snapshot) => setWatchedIds(snapshot.docs.filter((item) => item.data()?.isWatched).map((item) => item.id)),
+      collection(db, "users", targetUid, "lists", "watched", "movies"),
+      (snapshot) => setWatchedIds(snapshot.docs.map((item) => item.id)),
+      () => setWatchedIds([]),
     );
   }, [targetUid, user]);
 

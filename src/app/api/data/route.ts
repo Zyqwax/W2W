@@ -2,6 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { safeProviderUrl } from "@/lib/provider-url";
 import {
   chats,
   friends,
@@ -45,7 +46,7 @@ async function sessionFor(request: NextRequest): Promise<Session> {
   return auth.api.getSession({ headers: request.headers });
 }
 
-async function readDocument(path: string): Promise<DocRecord | null> {
+async function readDocument(path: string, session: Session = null): Promise<DocRecord | null> {
   const p = path.split("/");
   if (p[0] === "movies" && p.length === 2) {
     const [row] = await db.select().from(movies).where(eq(movies.id, p[1])).limit(1);
@@ -57,17 +58,21 @@ async function readDocument(path: string): Promise<DocRecord | null> {
   }
   if (p[0] === "movies" && p.length === 4 && p[2] === "providers") {
     const [row] = await db.select().from(movieProviders).where(and(eq(movieProviders.movieId, p[1]), eq(movieProviders.region, p[3]))).limit(1);
-    return row ? { id: p[3], data: { ...row, id: p[3] } } : null;
+    return row ? { id: p[3], data: { ...row, link: safeProviderUrl(row.link), id: p[3] } } : null;
   }
   if (p[0] === "users" && p.length === 2) {
     const [row] = await db.select().from(user).where(eq(user.id, p[1])).limit(1);
-    return row ? { id: row.id, data: { uid: row.id, displayName: row.name, photoURL: row.image, email: row.email, language: row.language, region: row.region, lastSeen: row.lastSeenAt } } : null;
+    return row ? { id: row.id, data: { uid: row.id, displayName: row.name, photoURL: row.image, ...(session?.user.id === row.id ? { email: row.email, language: row.language, region: row.region, lastSeen: row.lastSeenAt } : {}) } } : null;
   }
   if (p[0] === "users" && p[2] === "lists" && p.length === 4) {
     const [row] = await db.select().from(lists).where(and(eq(lists.userId, p[1]), eq(lists.id, p[3]))).limit(1);
     return row ? { id: row.id, data: { id: row.id, name: row.name, type: row.type, visibility: row.visibility, showOnHome: row.showOnHome, createdAt: row.createdAt, updatedAt: row.updatedAt } } : null;
   }
   if (p[0] === "users" && p[2] === "lists" && p.length === 6 && p[4] === "movies") {
+    if (p[3] === "watched") {
+      const [row] = await db.select({ movieId: watchLogs.movieId }).from(watchLogs).where(and(eq(watchLogs.userId, p[1]), eq(watchLogs.movieId, p[5]), eq(watchLogs.isWatched, true))).limit(1);
+      return row ? { id: row.movieId, data: { movieId: row.movieId } } : null;
+    }
     if (p[3] === "wishlist") {
       const [row] = await db.select().from(wishlist).where(and(eq(wishlist.userId, p[1]), eq(wishlist.movieId, p[5]))).limit(1);
       return row ? { id: p[5], data: { movieId: row.movieId, title: row.title, posterPath: row.posterPath, addedAt: row.addedAt } } : null;
@@ -100,11 +105,12 @@ async function canAccess(path: string, method: string, session: Session): Promis
   const p = path.split("/");
   const uid = session?.user.id;
   const writing = method !== "GET";
-  if (p[0] === "movies") return writing ? Boolean(uid) : true;
+  if (p[0] === "movies") return !writing;
   if (p[0] === "users" && p[1]) {
     const owner = uid === p[1];
     if (writing) return owner;
-    if (p.length === 2 || p[2] === "watchLog") return true;
+    if (p.length === 2) return true;
+    if (p[2] === "watchLog") return owner;
     if (p[2] === "friends") return owner;
     if (p[2] === "lists") {
       if (owner) return true;
@@ -135,7 +141,7 @@ async function readCollection(path: string, session: Session): Promise<DocRecord
     return (await db.select().from(movieLocalizations).where(eq(movieLocalizations.movieId, p[1]))).map((row) => ({ id: row.locale, data: { ...row, id: row.locale } }));
   }
   if (p[0] === "movies" && p.length === 3 && p[2] === "providers") {
-    return (await db.select().from(movieProviders).where(eq(movieProviders.movieId, p[1]))).map((row) => ({ id: row.region, data: { ...row, id: row.region } }));
+    return (await db.select().from(movieProviders).where(eq(movieProviders.movieId, p[1]))).map((row) => ({ id: row.region, data: { ...row, link: safeProviderUrl(row.link), id: row.region } }));
   }
   if (p[0] === "users" && p[2] === "lists" && p.length === 3) {
     const owner = p[1] === session?.user.id;
@@ -143,6 +149,9 @@ async function readCollection(path: string, session: Session): Promise<DocRecord
     return rows.map((row) => ({ id: row.id, data: { id: row.id, name: row.name, type: row.type, visibility: row.visibility, showOnHome: row.showOnHome, createdAt: row.createdAt, updatedAt: row.updatedAt } }));
   }
   if (p[0] === "users" && p[2] === "lists" && p.length === 5 && p[4] === "movies") {
+    if (p[3] === "watched") {
+      return (await db.select().from(watchLogs).where(and(eq(watchLogs.userId, p[1]), eq(watchLogs.isWatched, true)))).map((row) => ({ id: row.movieId, data: { movieId: row.movieId } }));
+    }
     if (p[3] === "wishlist") {
       return (await db.select().from(wishlist).where(eq(wishlist.userId, p[1]))).map((row) => ({ id: row.movieId, data: { movieId: row.movieId, title: row.title, posterPath: row.posterPath, addedAt: row.addedAt } }));
     }
@@ -195,7 +204,7 @@ async function getData(request: NextRequest) {
   const isCollection = request.nextUrl.searchParams.get("collection") === "1";
   const session = await sessionFor(request);
   if (!(await canAccess(path, "GET", session))) return Response.json({ error: "Forbidden" }, { status: 403 });
-  if (!isCollection) return Response.json(await readDocument(path));
+  if (!isCollection) return Response.json(await readDocument(path, session));
   return Response.json(filterAndOrder(await readCollection(path, session), request));
 }
 
@@ -218,25 +227,8 @@ function numeric(value: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-async function writeDocument(path: string, data: Record<string, any>) {
+async function writeDocument(path: string, data: Record<string, any>, createOnly = false) {
   const p = path.split("/");
-  if (p[0] === "movies" && p.length === 2) {
-    const values = { id: p[1], originalTitle: data.originalTitle ?? null, originalLanguage: data.originalLanguage ?? null, posterPath: data.posterPath ?? null, backdropPath: data.backdropPath ?? null, releaseDate: data.releaseDate ?? null, runtime: numeric(data.runtime), voteAverage: numeric(data.voteAverage), voteCount: numeric(data.voteCount), updatedAt: asDate(data.updatedAt) };
-    const [row] = await db.insert(movies).values(values).onConflictDoUpdate({ target: movies.id, set: values }).returning();
-    return { id: row.id, data: { ...row, id: row.id } };
-  }
-  if (p[0] === "movies" && p.length === 4 && p[2] === "localizations") {
-    await db.insert(movies).values({ id: p[1] }).onConflictDoNothing();
-    const values = { movieId: p[1], locale: p[3], title: data.title ?? null, overview: data.overview ?? null, tagline: data.tagline ?? null, genres: Array.isArray(data.genres) ? data.genres : [], trailer: data.trailer ?? null, cast: Array.isArray(data.cast) ? data.cast : [], updatedAt: asDate(data.updatedAt) };
-    const [row] = await db.insert(movieLocalizations).values(values).onConflictDoUpdate({ target: [movieLocalizations.movieId, movieLocalizations.locale], set: values }).returning();
-    return { id: p[3], data: { ...row, id: p[3] } };
-  }
-  if (p[0] === "movies" && p.length === 4 && p[2] === "providers") {
-    await db.insert(movies).values({ id: p[1] }).onConflictDoNothing();
-    const values = { movieId: p[1], region: p[3], link: data.link ?? null, flatrate: data.flatrate ?? [], free: data.free ?? [], ads: data.ads ?? [], rent: data.rent ?? [], buy: data.buy ?? [], updatedAt: asDate(data.updatedAt) };
-    const [row] = await db.insert(movieProviders).values(values).onConflictDoUpdate({ target: [movieProviders.movieId, movieProviders.region], set: values }).returning();
-    return { id: p[3], data: { ...row, id: p[3] } };
-  }
   if (p[0] === "users" && p.length === 2) {
     const values: Record<string, any> = { updatedAt: new Date() };
     if (data.displayName !== undefined) values.name = data.displayName;
@@ -249,7 +241,10 @@ async function writeDocument(path: string, data: Record<string, any>) {
   }
   if (p[0] === "users" && p[2] === "lists" && p.length === 4) {
     const values = { id: p[3], userId: p[1], name: data.name ?? p[3], type: data.type ?? "custom", visibility: data.visibility ?? "private", showOnHome: Boolean(data.showOnHome), createdAt: asDate(data.createdAt), updatedAt: asDate(data.updatedAt) };
-    const [row] = await db.insert(lists).values(values).onConflictDoUpdate({ target: [lists.userId, lists.id], set: values }).returning();
+    const [row] = createOnly
+      ? await db.insert(lists).values(values).onConflictDoNothing().returning()
+      : await db.insert(lists).values(values).onConflictDoUpdate({ target: [lists.userId, lists.id], set: values }).returning();
+    if (!row) return readDocument(path);
     return { id: row.id, data: { id: row.id, name: row.name, type: row.type, visibility: row.visibility, showOnHome: row.showOnHome, createdAt: row.createdAt, updatedAt: row.updatedAt } };
   }
   if (p[0] === "users" && p[2] === "lists" && p.length === 6 && p[4] === "movies") {
@@ -279,7 +274,8 @@ async function writeDocument(path: string, data: Record<string, any>) {
   }
   if (p[0] === "chats" && p[2] === "messages" && p.length === 4) {
     const values = { id: p[3], chatId: p[1], senderId: data.senderId, text: data.text ?? null, type: data.type ?? "text", movieId: data.movieId ? String(data.movieId) : null, movieTitle: data.movieTitle ?? null, moviePoster: data.moviePoster ?? null, createdAt: asDate(data.createdAt) };
-    const [row] = await db.insert(messages).values(values).onConflictDoUpdate({ target: messages.id, set: values }).returning();
+    const [row] = await db.insert(messages).values(values).onConflictDoNothing().returning();
+    if (!row) throw new Error("Message already exists");
     return { id: row.id, data: { ...row, id: row.id } };
   }
   throw new Error(`Unsupported document path: ${path}`);
@@ -301,7 +297,7 @@ async function writeData(request: NextRequest, mode: "set" | "update") {
 
   const current = await readDocument(path);
   const nextData = expandArrayOperations(mode === "update" || body.merge ? { ...(current?.data || {}), ...body.data } : body.data, current?.data || {});
-  const row = await writeDocument(path, nextData);
+  const row = await writeDocument(path, nextData, body.createOnly === true);
   return Response.json(row);
 }
 

@@ -53,7 +53,7 @@ Compose, `db` servisi sağlıklı olduktan sonra Drizzle migration'larını uygu
 
 `NEXT_PUBLIC_TMDB_API_KEY` Next.js istemci koduna build sırasında eklendiğinden bu anahtarı değiştirdikten sonra `docker compose up --build` ile imajı yeniden oluştur.
 
-Dizi verileri sunucu üzerinden TMDB'den alınır. Bunun için isteğe bağlı `TMDB_API_KEY` sunucu ortam değişkenini kullanabilirsin; tanımlanmazsa mevcut `NEXT_PUBLIC_TMDB_API_KEY` kullanılır. Dizi takibi tabloları için uygulama güncellemesinden önce `pnpm db:migrate` çalıştır; Compose kurulumunda migration servisi bunu uygulama başlamadan yapar.
+Film ve dizi kataloğu sunucu üzerinden TMDB'den alınır. Film detayları ve sağlayıcı verileri için sunucu TMDB erişimi gereklidir; eski önbellek verilerinin güvenilirliği doğrulanamadığından bu veriler gösterilmeden önce TMDB'den yeniden alınır. Bunun için isteğe bağlı `TMDB_API_KEY` sunucu ortam değişkenini kullanabilirsin; tanımlanmazsa mevcut `NEXT_PUBLIC_TMDB_API_KEY` kullanılır. Dizi takibi tabloları için uygulama güncellemesinden önce `pnpm db:migrate` çalıştır; Compose kurulumunda migration servisi bunu uygulama başlamadan yapar.
 
 ## Host üzerinde geliştirme
 

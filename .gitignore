@@ -24,6 +24,12 @@
 .DS_Store
 *.pem
 
+# AI-generated planning notes
+/DB_SCHEMA_MIGRATION_PLAN.md
+/DESIGN_PLAN.md
+/TV_SERIES_IMPLEMENTATION_PLAN.md
+/TV_SERIES_VALIDATION.md
+
 # debug
 npm-debug.log*
 yarn-debug.log*

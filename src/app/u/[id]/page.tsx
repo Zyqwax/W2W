@@ -48,9 +48,8 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
   const visiblePublicLists = useMemo(() => {
     const storedWatchedList = publicLists.find((list) => list.id === "watched");
     const otherLists = publicLists.filter((list) => list.id !== "watched");
-    if (!storedWatchedList && !publicWatchedMovies.length) return publicLists;
-    return [...otherLists, storedWatchedList || { id: "watched", name: "Watched", type: "default", visibility: "public", showOnHome: false }];
-  }, [publicLists, publicWatchedMovies.length]);
+    return storedWatchedList ? [...otherLists, storedWatchedList] : otherLists;
+  }, [publicLists]);
 
   // ── Authentication and subscriptions ────────────────────────────────────
   useEffect(() => {
@@ -104,10 +103,9 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
         });
       });
       const unsubscribePublicWatchLog = onSnapshot(
-        collection(db, "users", targetUid, "watchLog"),
+        collection(db, "users", targetUid, "lists", "watched", "movies"),
         (snapshot) => {
           const watchedMovies = snapshot.docs
-            .filter((item) => item.data()?.isWatched)
             .map((item) => {
               const data = item.data();
               return { ...data, id: item.id, movieId: String(data.movieId || item.id) };
@@ -115,6 +113,7 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
           setPublicWatchedMovies(watchedMovies);
           setPublicWatchedIds(watchedMovies.map((movie) => movie.id));
         },
+        () => { setPublicWatchedMovies([]); setPublicWatchedIds([]); },
       );
       return () => {
         unsubscribeFriend();

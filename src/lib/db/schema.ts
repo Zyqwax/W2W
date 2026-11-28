@@ -220,7 +220,6 @@ export const verification = pgTable("verification", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
 }, (table) => [index("verification_identifier_idx").on(table.identifier)]);
 
-// Source table consumed by scripts/convert-app-documents.mjs.
 export const appDocument = pgTable("app_document", {
   path: text("path").primaryKey(),
   collectionPath: text("collection_path").notNull(),

@@ -128,8 +128,8 @@ export function onSnapshot(ref: Ref, next: (snapshot: any) => void, error?: (err
   return () => { active = false; clearInterval(timer); };
 }
 
-export function setDoc(ref: Ref, data: Record<string, any>, options?: { merge?: boolean }) {
-  return request(API, { method: "POST", body: JSON.stringify({ path: ref.path, data, merge: options?.merge }) });
+export function setDoc(ref: Ref, data: Record<string, any>, options?: { merge?: boolean; createOnly?: boolean }) {
+  return request(API, { method: "POST", body: JSON.stringify({ path: ref.path, data, merge: options?.merge, createOnly: options?.createOnly }) });
 }
 
 export function updateDoc(ref: Ref, data: Record<string, any>) {

@@ -11,7 +11,7 @@ import {
 } from "@/lib/db/schema";
 
 import { tmdbTv, airedCatalog } from "@/lib/tmdb-tv";
-import { isAired, progressFor, type TvSeason } from "@/lib/tv";
+import { isAired, progressFor, type TvSeason, type TvShow } from "@/lib/tv";
 
 const statuses = ["watchlist", "watching", "completed", "on_hold", "dropped"];
 const validId = (id: unknown): id is string =>
@@ -190,15 +190,19 @@ export async function POST(request: NextRequest) {
         (typeof body.posterPath !== "string" || body.posterPath.length > 500))
     )
       return Response.json({ error: "Invalid data" }, { status: 400 });
+    let show: TvShow;
+    try { show = await tmdbTv<TvShow>(`/tv/${id}`); }
+    catch { return Response.json({ error: "TMDB unavailable" }, { status: 502 }); }
+    if (!show.name) return Response.json({ error: "Invalid TMDB data" }, { status: 502 });
     await db.transaction(async (tx) => {
       await tx
         .insert(tvSeries)
-        .values({ id, name: body.name, posterPath: body.posterPath || null })
+        .values({ id, name: show.name, posterPath: show.poster_path || null })
         .onConflictDoUpdate({
           target: tvSeries.id,
           set: {
-            name: body.name,
-            posterPath: body.posterPath || null,
+            name: show.name,
+            posterPath: show.poster_path || null,
             updatedAt: new Date(),
           },
         });
@@ -359,11 +363,15 @@ export async function POST(request: NextRequest) {
           (typeof body.posterPath !== "string" || body.posterPath.length > 500))
       )
         return Response.json({ error: "Invalid data" }, { status: 400 });
+      let show: TvShow;
+      try { show = await tmdbTv<TvShow>(`/tv/${id}`); }
+      catch { return Response.json({ error: "TMDB unavailable" }, { status: 502 }); }
+      if (!show.name) return Response.json({ error: "Invalid TMDB data" }, { status: 502 });
       await db.transaction(async (tx) => {
         await tx
           .insert(tvSeries)
-          .values({ id, name: body.name, posterPath: body.posterPath || null })
-          .onConflictDoNothing();
+          .values({ id, name: show.name, posterPath: show.poster_path || null })
+          .onConflictDoUpdate({ target: tvSeries.id, set: { name: show.name, posterPath: show.poster_path || null, updatedAt: new Date() } });
         await tx
           .insert(listTvSeries)
           .values({ userId: uid, listId: body.listId, seriesId: id })
