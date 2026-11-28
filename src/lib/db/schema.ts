@@ -125,6 +125,16 @@ export const friends = pgTable("friends", {
   index("friends_friend_user_id_idx").on(table.friendUserId),
 ]);
 
+export const recommendations = pgTable("recommendations", {
+  senderId: text("sender_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  recipientId: text("recipient_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  movieId: text("movie_id").notNull().references(() => movies.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  primaryKey({ columns: [table.senderId, table.recipientId, table.movieId] }),
+  index("recommendations_recipient_created_idx").on(table.recipientId, table.createdAt),
+]);
+
 export const chats = pgTable("chats", {
   id: text("id").primaryKey(),
   participants: jsonb("participants").$type<string[]>().notNull(),

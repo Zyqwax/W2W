@@ -9,14 +9,9 @@ import { getLanguageConfig, getRegionLabel, translate } from "@/lib/i18n";
 import { db } from "@/lib/db-client";
 import {
   doc,
-  getDoc,
   setDoc,
   collection,
-  addDoc,
   getDocs,
-  serverTimestamp,
-  updateDoc,
-  arrayUnion,
 } from "@/lib/store-client";
 import dayjs from "dayjs";
 import "dayjs/locale/tr";
@@ -65,6 +60,7 @@ export default function MovieDetailPage({ params }: { params: Promise<{ id: stri
   const [customLists, setCustomLists] = useState([]);
   const [loadError, setLoadError] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [recommendationStatus, setRecommendationStatus] = useState("");
 
   // ─── Data loading ───
   useEffect(() => {
@@ -210,35 +206,18 @@ export default function MovieDetailPage({ params }: { params: Promise<{ id: stri
 
   // ─── Recommendation CRUD ───
   const recommendMovie = async (friendUid) => {
-    const chatId = [user.uid, friendUid].sort().join("_");
-    const chatRef = doc(db, "chats", chatId);
-    const chatSnap = await getDoc(chatRef);
-    if (!chatSnap.exists())
-      await setDoc(chatRef, {
-        participants: [user.uid, friendUid].sort(),
-        lastMessage: `🎬 ${movie.title}`,
-        lastMessageAt: serverTimestamp(),
-        lastMessageSenderId: user.uid,
-        unreadBy: [friendUid],
-      });
-    else
-      await updateDoc(chatRef, {
-        lastMessage: `🎬 ${movie.title}`,
-        lastMessageAt: serverTimestamp(),
-        lastMessageSenderId: user.uid,
-        unreadBy: arrayUnion(friendUid),
-      });
-    await addDoc(collection(db, "chats", chatId, "messages"), {
-      senderId: user.uid,
-      text: "",
-      type: "movie_recommendation",
-      movieId,
-      movieTitle: movie.title,
-      moviePoster: movie.posterPath,
-      createdAt: serverTimestamp(),
+    const response = await fetch("/api/recommendations", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ recipientId: friendUid, movieId }),
     });
+    if (!response.ok) {
+      setShowRecommendModal(false);
+      throw new Error("Recommendation failed");
+    }
+    const result = await response.json();
+    setRecommendationStatus(result.alreadySent ? (language === "tr" ? "Bu filmi bu arkadaşına zaten önerdin." : "You already recommended this film to this friend.") : (language === "tr" ? "Film önerin gönderildi." : "Your recommendation was sent."));
     setShowRecommendModal(false);
-    router.push(`/messages/${chatId}`);
   };
 
   const addToCustomList = async (listId) => {
@@ -295,6 +274,7 @@ export default function MovieDetailPage({ params }: { params: Promise<{ id: stri
               onAddToCustomList={(listId) => runAction(() => addToCustomList(listId))}
               t={t}
             />
+            {recommendationStatus && <p role="status" className="mt-3 text-sm text-accent">{recommendationStatus}</p>}
             {actionError && <p role="alert" className="mt-3 rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-xs leading-5 text-danger">{actionError}</p>}
             </section>
             <section className="rounded-2xl border border-border bg-surface px-4 shadow-sm sm:px-5">

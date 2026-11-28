@@ -156,25 +156,6 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
     }
   };
 
-  const handleStartChat = async () => {
-    try {
-      const chatId = [user.uid, targetUid].sort().join("_");
-      const chatRef = doc(db, "chats", chatId);
-      const chatSnap = await getDoc(chatRef);
-      if (!chatSnap.exists())
-        await setDoc(chatRef, {
-          participants: [user.uid, targetUid].sort(),
-          lastMessage: "",
-          lastMessageAt: serverTimestamp(),
-          lastMessageSenderId: "",
-        });
-      router.push(`/messages/${chatId}`);
-    } catch (error) {
-      console.error("Error starting chat:", error);
-      alert("Sohbet başlatılırken bir hata oluştu.");
-    }
-  };
-
   const handleCopyList = async (list) => {
     if (!user || copyingListId) return;
     setCopyingListId(list.id);
@@ -227,7 +208,6 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
       ownerName={targetUser.displayName}
       onBack={() => router.back()}
       onToggleFriend={handleToggleFriend}
-      onStartChat={handleStartChat}
       onCopyList={handleCopyList}
       copyingListId={copyingListId}
       copyStatus={copyStatus}

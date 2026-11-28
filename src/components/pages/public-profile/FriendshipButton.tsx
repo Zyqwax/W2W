@@ -1,6 +1,6 @@
-import { MessageCircle, UserCheck, UserPlus } from "lucide-react";
+import { UserCheck, UserPlus } from "lucide-react";
 
-export default function FriendshipButton({ isFriend, onToggleFriend, onStartChat, t }) {
+export default function FriendshipButton({ isFriend, onToggleFriend, t }) {
   if (isFriend) {
     return (
       <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
@@ -12,14 +12,6 @@ export default function FriendshipButton({ isFriend, onToggleFriend, onStartChat
         >
           <UserCheck size={17} aria-hidden="true" />
           {t("publicProfile.friend")}
-        </button>
-        <button
-          type="button"
-          onClick={onStartChat}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-md)] bg-accent px-5 text-sm font-semibold text-white transition-colors hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        >
-          <MessageCircle size={17} aria-hidden="true" />
-          {t("publicProfile.message")}
         </button>
       </div>
     );

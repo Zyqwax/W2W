@@ -45,7 +45,6 @@ export default function PublicProfileView({
   onBack,
   onToggleFriend,
   onCopyList,
-  onStartChat,
   t,
 }) {
   return (
@@ -55,7 +54,6 @@ export default function PublicProfileView({
         isFriend={isFriend}
         onBack={onBack}
         onToggleFriend={onToggleFriend}
-        onStartChat={onStartChat}
         t={t}
       />
       <PublicStats lists={publicLists} listMovies={publicListMovies} t={t} />

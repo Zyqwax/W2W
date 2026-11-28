@@ -9,6 +9,7 @@ import { useAppData } from "@/context/AppDataContext";
 import { useRouter } from "next/navigation";
 import PageLoading from "@/components/ui/PageLoading";
 import HorizontalMovieRail from "@/components/HorizontalMovieRail";
+import FriendActivity from "@/components/pages/home/FriendActivity";
 import Skeleton from "@/components/ui/Skeleton";
 
 function PosterCard({ movie, language }) {
@@ -122,6 +123,8 @@ export default function Home() {
           <header className="mb-5 flex items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">{isEnglish ? "Your history" : "İzleme geçmişin"}</p><h2 id="recent-title" className="mt-1 text-2xl font-extrabold tracking-tight text-text">{isEnglish ? "Recently watched" : "Son izlediklerin"}</h2></div><Link href="/lists/watched" className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-accent hover:underline">{isEnglish ? "Full history" : "Tüm geçmiş"}<ArrowRight size={15} /></Link></header>
           {moviesLoading ? <MovieRailSkeleton /> : recent.length ? <HorizontalMovieRail className="-mx-4 flex min-w-0 gap-4 overflow-x-auto px-4 pb-3 scrollbar-hide sm:mx-0 sm:px-0">{recent.map((movie) => <PosterCard key={movie.id} movie={movie} language={language} />)}</HorizontalMovieRail> : <p className="rounded-2xl bg-surface-2 px-5 py-6 text-sm text-muted">{isEnglish ? "Films you mark as watched will appear here." : "İzlendi olarak işaretlediğin filmler burada görünecek."}</p>}
         </section>
+
+        <FriendActivity language={language} />
 
         {customLists.map((list) => {
           const items = listMovies?.[list.id] || [];

@@ -4,11 +4,9 @@ import { Compass, Home, Inbox, LayoutList, LogOut, Search, Tv, User } from "luci
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import clsx from "clsx";
-import { collection, onSnapshot, query, where } from "@/lib/store-client";
 import { useAuth } from "@/context/AuthContext";
-import { db } from "@/lib/db-client";
 import { translate } from "@/lib/i18n";
 import Avatar from "@/components/ui/Avatar";
 
@@ -48,17 +46,8 @@ export default function BottomNav() {
   const router = useRouter();
   const { user, language, logout } = useAuth();
   const [queryText, setQueryText] = useState("");
-  const [hasUnread, setHasUnread] = useState(false);
   const t = (key: string, values?: Record<string, any>) => translate(language, key, values);
   const hidden = !user || pathname === "/login";
-
-  useEffect(() => {
-    if (!user) return undefined;
-    const chatsQuery = query(collection(db, "chats"), where("participants", "array-contains", user.uid));
-    return onSnapshot(chatsQuery, (snapshot) => {
-      setHasUnread(snapshot.docs.some((chat) => chat.data().unreadBy?.includes(user.uid)));
-    });
-  }, [user]);
 
   const submitSearch = (event) => {
     event.preventDefault();
@@ -84,10 +73,9 @@ export default function BottomNav() {
         <nav className="flex flex-col gap-1.5" aria-label={t("nav.main")}>
           {navItems.map((item) => <NavigationItem key={item.href} item={item} pathname={pathname} label={item.key === "tv" ? (language === "tr" ? "Diziler" : "Series") : t(`nav.${item.key}`)} />)}
         </nav>
-        <Link href="/messages" className={clsx("mt-2 flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors hover:bg-surface-2", activePath(pathname, "/messages") ? "bg-accent/10 text-accent" : "text-muted hover:text-text")}>
+        <Link href="/recommendations" className={clsx("mt-2 flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors hover:bg-surface-2", activePath(pathname, "/recommendations") ? "bg-accent/10 text-accent" : "text-muted hover:text-text")}>
           <Inbox size={18} aria-hidden="true" />
-          <span className="flex-1">{t("nav.messages")}</span>
-          {hasUnread && <span className="h-2 w-2 rounded-full bg-accent-alt" aria-label={t("nav.unread")} />}
+          <span className="flex-1">{language === "en" ? "Recommendations" : "Öneriler"}</span>
         </Link>
         <div className="mt-auto border-t border-border pt-4">
           <Link href="/profile" className="mb-3 flex items-center gap-3 rounded-xl p-2 hover:bg-surface-2">
@@ -105,15 +93,14 @@ export default function BottomNav() {
           <Image src="/icon.svg" alt="" width={30} height={30} className="rounded-lg" priority />
           <span className="font-syne text-lg font-extrabold text-text">W2W</span>
         </Link>
-        <div className="hidden min-w-0 flex-1 text-sm font-medium text-muted lg:block">{activePath(pathname, "/tv") ? (language === "tr" ? "Diziler" : "Series") : t(`nav.${navItems.find((item) => activePath(pathname, item.href))?.key || "home"}`)}</div>
+        <div className="hidden min-w-0 flex-1 text-sm font-medium text-muted lg:block">{activePath(pathname, "/recommendations") ? (language === "tr" ? "Öneriler" : "Recommendations") : activePath(pathname, "/tv") ? (language === "tr" ? "Diziler" : "Series") : t(`nav.${navItems.find((item) => activePath(pathname, item.href))?.key || "home"}`)}</div>
         <form onSubmit={submitSearch} role="search" className="relative ml-auto flex h-11 w-[min(48vw,390px)] items-center gap-2 rounded-full border border-border bg-surface px-3 shadow-sm transition focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/10 sm:w-[min(54vw,390px)] lg:ml-0 lg:px-4">
           <Search size={17} className="shrink-0 text-muted" aria-hidden="true" />
           <input value={queryText} onChange={(event) => setQueryText(event.target.value)} type="search" placeholder={t("nav.search")} aria-label={t("nav.search")} className="h-full min-w-0 flex-1 bg-transparent text-sm text-text outline-none placeholder:text-faint" />
           <button type="submit" className="sr-only">{language === "en" ? "Search films" : "Film ara"}</button>
         </form>
-        <Link href="/messages" aria-label={`${t("nav.messages")}${hasUnread ? `, ${t("nav.unread")}` : ""}`} className="relative ml-3 grid h-11 w-11 shrink-0 place-items-center rounded-full border border-border bg-surface text-muted transition hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+        <Link href="/recommendations" aria-label={language === "en" ? "Recommendations" : "Öneriler"} className="relative ml-3 grid h-11 w-11 shrink-0 place-items-center rounded-full border border-border bg-surface text-muted transition hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
           <Inbox size={19} aria-hidden="true" />
-          {hasUnread && <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full border-2 border-surface bg-accent-alt" />}
         </Link>
       </header>
 

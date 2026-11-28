@@ -13,7 +13,7 @@ const refreshSubscribers = new Set<() => void>();
 let refreshScheduled = false;
 let cacheGeneration = 0;
 
-function refreshAfterWrite() {
+export function notifyDataChanged() {
   cacheGeneration++;
   recentReads.clear();
   inFlightReads.clear();
@@ -51,7 +51,7 @@ async function request(url: string, init?: RequestInit) {
   };
   if (method !== "GET") {
     const value = await execute();
-    refreshAfterWrite();
+    notifyDataChanged();
     return value;
   }
   const generation = cacheGeneration;
