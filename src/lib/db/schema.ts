@@ -113,6 +113,7 @@ export const watchLogs = pgTable("watch_logs", {
   watchHistory: jsonb("watch_history").$type<Record<string, unknown>[]>().notNull().default([]),
   rating: real("rating"),
   review: text("review"),
+  reviewSpoiler: boolean("review_spoiler").notNull().default(false),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [
   primaryKey({ columns: [table.userId, table.movieId] }),

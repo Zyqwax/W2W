@@ -1,52 +1,88 @@
 "use client";
 
-import { useState } from "react";
-import { Star } from "lucide-react";
+import { EyeOff } from "lucide-react";
 import Button from "@/components/ui/Button";
+import StarRating from "@/components/ui/StarRating";
 
-export default function RatingReview({ userData, language, review, saving, onRating, onReviewChange, onSaveReview, t }) {
-  const [hoveredRating, setHoveredRating] = useState(0);
+export default function RatingReview({
+  userData,
+  language,
+  review,
+  reviewSpoiler,
+  saving,
+  onRating,
+  onReviewChange,
+  onReviewSpoilerChange,
+  onSaveReview,
+  t,
+}: {
+  userData: { status?: string | null; rating?: number | null; review?: string | null; reviewSpoiler?: boolean } | null;
+  language: string;
+  review: string;
+  reviewSpoiler: boolean;
+  saving: boolean;
+  onRating: (rating: number | null) => void;
+  onReviewChange: (value: string) => void;
+  onReviewSpoilerChange: (next: boolean) => void;
+  onSaveReview: () => void;
+  t: (key: string, values?: Record<string, unknown>) => string;
+}) {
   if (userData?.status !== "watched") return null;
 
-  const currentRating = userData.rating || 0;
-  const visibleRating = hoveredRating || currentRating;
-  const ratingSummary = visibleRating
-    ? language === "tr" ? `${visibleRating} / 10 verdin` : `${visibleRating} / 10 given`
-    : language === "tr" ? "Henüz puan vermedin" : "You have not rated this film yet";
-  const saveLabel = userData.review ? (language === "tr" ? "Güncelle" : "Update") : t("movie.saveNote");
+  const tr = language !== "en";
+  const dirty = review !== (userData.review || "") || reviewSpoiler !== Boolean(userData.reviewSpoiler);
+  const saveLabel = userData.review ? (tr ? "Güncelle" : "Update") : t("movie.saveNote");
 
   return (
-    <section id="movie-rating" className="border-t border-[--color-border] py-5" aria-labelledby="movie-rating-heading">
-      <h2 id="movie-rating-heading" className="mb-4 font-syne text-base font-semibold text-text">{t("movie.rating")}</h2>
-      <div className="flex flex-wrap gap-1.5" onMouseLeave={() => setHoveredRating(0)}>
-        {Array.from({ length: 10 }, (_, index) => index + 1).map((star) => {
-          const isHovered = hoveredRating > 0 && star <= hoveredRating;
-          const isFilled = visibleRating >= star;
-          return (
-            <button
-              key={star}
-              type="button"
-              onClick={() => onRating(star)}
-              onMouseEnter={() => setHoveredRating(star)}
-              aria-label={`${star}/10`}
-              className="flex min-h-11 min-w-7 items-center justify-center text-[--color-text-faint] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-alt"
-            >
-              <Star size={28} fill={isFilled ? "currentColor" : "none"} className={isHovered ? "text-accent-alt/60" : isFilled ? "text-accent-alt" : "text-[--color-text-faint]"} aria-hidden="true" />
-            </button>
-          );
-        })}
+    <section id="movie-rating" className="pb-5" aria-labelledby="movie-rating-heading">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-medium text-accent">{tr ? "Değerlendirmen" : "Your take"}</p>
+          <h2 id="movie-rating-heading" className="mt-1 font-syne text-xl font-medium text-text">
+            {t("movie.rating")}
+          </h2>
+        </div>
       </div>
-      <p className="mt-2 text-sm text-muted">{ratingSummary}</p>
 
-      <label htmlFor="movie-review" className="mt-4 mb-1.5 block text-xs text-muted">{language === "tr" ? "Notun (opsiyonel)" : "Your note (optional)"}</label>
-      <textarea
-        id="movie-review"
-        value={review}
-        onChange={(event) => onReviewChange(event.target.value)}
-        placeholder={t("movie.reviewPlaceholder")}
-        className="min-h-20 w-full resize-none rounded-[var(--radius-md)] border border-[--color-border] bg-transparent p-3 text-sm text-text outline-none placeholder:text-[--color-text-faint] focus:border-accent focus:ring-1 focus:ring-accent"
+      <StarRating
+        value={userData.rating ?? null}
+        onChange={onRating}
+        disabled={saving}
+        language={language}
       />
-      {review !== (userData.review || "") && <Button onClick={onSaveReview} loading={saving} className="mt-3 min-h-11 bg-transparent px-0 text-sm font-medium text-accent hover:bg-transparent hover:text-accent/80">{saveLabel}</Button>}
+
+      <div className="mt-5">
+        <label htmlFor="movie-review" className="mb-1.5 block text-xs font-medium text-muted">
+          {tr ? "Notun / yorumun (arkadaşlarınla ve profilinde paylaşılır)" : "Your note / review (shared with friends & on your profile)"}
+        </label>
+        <textarea
+          id="movie-review"
+          value={review}
+          onChange={(event) => onReviewChange(event.target.value)}
+          maxLength={2000}
+          placeholder={t("movie.reviewPlaceholder")}
+          className="min-h-24 w-full rounded-xl border border-border bg-bg p-3 text-sm text-text outline-none placeholder:text-faint focus:border-accent"
+        />
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-muted hover:text-text">
+            <input
+              type="checkbox"
+              checked={reviewSpoiler}
+              onChange={(event) => onReviewSpoilerChange(event.target.checked)}
+              className="h-4 w-4 rounded border-border accent-[var(--accent)]"
+            />
+            <EyeOff size={14} aria-hidden="true" />
+            <span>{tr ? "Spoiler içerir" : "Contains spoilers"}</span>
+          </label>
+
+          {dirty && (
+            <Button size="sm" onClick={onSaveReview} loading={saving}>
+              {saveLabel}
+            </Button>
+          )}
+        </div>
+      </div>
     </section>
   );
 }

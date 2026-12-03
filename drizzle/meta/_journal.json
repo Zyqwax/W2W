@@ -64,6 +64,13 @@
       "when": 1796312183533,
       "tag": "0008_equal_maggott",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796313397489,
+      "tag": "0009_special_professor_monster",
+      "breakpoints": true
     }
   ]
 }

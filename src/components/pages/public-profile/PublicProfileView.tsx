@@ -8,6 +8,7 @@ import PublicStats from "@/components/pages/public-profile/PublicStats";
 import CompareMovies from "@/components/pages/public-profile/CompareMovies";
 import CompareSeries from "@/components/pages/public-profile/CompareSeries";
 import PublicListGrid from "@/components/pages/public-profile/PublicListGrid";
+import PublicReviews, { type PublicReviewItem } from "@/components/pages/public-profile/PublicReviews";
 import PageLoading from "@/components/ui/PageLoading";
 import SeriesCard from "@/components/tv/SeriesCard";
 import Skeleton from "@/components/ui/Skeleton";
@@ -60,6 +61,8 @@ export default function PublicProfileView({
   ownerName,
   publicLists,
   publicListMovies,
+  reviews = [],
+  reviewsLoading = false,
   series = [],
   seriesLoading = false,
   mySeries = [],
@@ -82,6 +85,8 @@ export default function PublicProfileView({
   ownerName: string;
   publicLists: any[];
   publicListMovies: Record<string, any[]>;
+  reviews?: PublicReviewItem[];
+  reviewsLoading?: boolean;
   series?: TvLibraryItem[];
   seriesLoading?: boolean;
   mySeries?: TvLibraryItem[];
@@ -219,6 +224,14 @@ export default function PublicProfileView({
               copyStatus={copyStatus}
               language={language}
               t={t}
+            />
+            <PublicReviews
+              targetUid={targetUid}
+              ownerName={ownerName}
+              items={reviews}
+              loading={reviewsLoading}
+              isPreview={isPreview}
+              language={language}
             />
           </>
         ) : (

@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { safeAvatarUrl } from "@/lib/avatar-url";
 import { rejectUnsafeWrite } from "@/lib/request-security";
 import { safeProviderUrl } from "@/lib/provider-url";
+import { normalizeRating } from "@/lib/watch-history";
 import {
   chats,
   friends,
@@ -104,7 +105,7 @@ async function readDocument(path: string, session: Session = null): Promise<DocR
   }
   if (p[0] === "users" && p[2] === "watchLog" && p.length === 4) {
     const [row] = await db.select().from(watchLogs).where(and(eq(watchLogs.userId, p[1]), eq(watchLogs.movieId, p[3]))).limit(1);
-    return row ? { id: row.movieId, data: { movieId: row.movieId, isWatched: row.isWatched, status: row.isWatched ? "watched" : undefined, watchedAt: row.watchedAt, watchHistory: row.watchHistory, rating: row.rating, review: row.review, updatedAt: row.updatedAt } } : null;
+    return row ? { id: row.movieId, data: { movieId: row.movieId, isWatched: row.isWatched, status: row.isWatched ? "watched" : undefined, watchedAt: row.watchedAt, watchHistory: row.watchHistory, rating: row.rating, review: row.review, reviewSpoiler: row.reviewSpoiler, updatedAt: row.updatedAt } } : null;
   }
   if (p[0] === "users" && p[2] === "friends" && p.length === 4) {
     const [row] = await db.select({ link: friends, profile: user }).from(friends)
@@ -181,7 +182,7 @@ async function readCollection(path: string, session: Session): Promise<DocRecord
     return (await db.select().from(listMovies).where(and(eq(listMovies.userId, p[1]), eq(listMovies.listId, p[3])))).map((row) => ({ id: row.movieId, data: { movieId: row.movieId, title: row.title, posterPath: row.posterPath, addedAt: row.addedAt } }));
   }
   if (p[0] === "users" && p[2] === "watchLog" && p.length === 3) {
-    return (await db.select().from(watchLogs).where(eq(watchLogs.userId, p[1]))).map((row) => ({ id: row.movieId, data: { movieId: row.movieId, isWatched: row.isWatched, status: row.isWatched ? "watched" : undefined, watchedAt: row.watchedAt, watchHistory: row.watchHistory, rating: row.rating, review: row.review, updatedAt: row.updatedAt } }));
+    return (await db.select().from(watchLogs).where(eq(watchLogs.userId, p[1]))).map((row) => ({ id: row.movieId, data: { movieId: row.movieId, isWatched: row.isWatched, status: row.isWatched ? "watched" : undefined, watchedAt: row.watchedAt, watchHistory: row.watchHistory, rating: row.rating, review: row.review, reviewSpoiler: row.reviewSpoiler, updatedAt: row.updatedAt } }));
   }
   if (p[0] === "users" && p[2] === "friends" && p.length === 3) {
     const rows = await db.select({ link: friends, profile: user }).from(friends)
@@ -248,12 +249,6 @@ function expandArrayOperations(data: Record<string, any>, current: Record<string
   return next;
 }
 
-function numeric(value: unknown): number | null {
-  if (value === null || value === undefined || value === "") return null;
-  const n = Number(value);
-  return Number.isFinite(n) ? n : null;
-}
-
 async function writeDocument(path: string, data: Record<string, any>, createOnly = false) {
   const p = path.split("/");
   if (p[0] === "users" && p.length === 2) {
@@ -289,9 +284,9 @@ async function writeDocument(path: string, data: Record<string, any>, createOnly
   }
   if (p[0] === "users" && p[2] === "watchLog" && p.length === 4) {
     await db.insert(movies).values({ id: p[3] }).onConflictDoNothing();
-    const values = { userId: p[1], movieId: p[3], isWatched: Boolean(data.isWatched ?? data.status === "watched"), watchedAt: data.watchedAt ? asDate(data.watchedAt) : null, watchHistory: Array.isArray(data.watchHistory) ? data.watchHistory : [], rating: numeric(data.rating), review: data.review ?? null, updatedAt: asDate(data.updatedAt) };
+    const values = { userId: p[1], movieId: p[3], isWatched: Boolean(data.isWatched ?? data.status === "watched"), watchedAt: data.watchedAt ? asDate(data.watchedAt) : null, watchHistory: Array.isArray(data.watchHistory) ? data.watchHistory : [], rating: normalizeRating(data.rating), review: data.review ?? null, reviewSpoiler: Boolean(data.reviewSpoiler), updatedAt: asDate(data.updatedAt) };
     const [row] = await db.insert(watchLogs).values(values).onConflictDoUpdate({ target: [watchLogs.userId, watchLogs.movieId], set: values }).returning();
-    return { id: row.movieId, data: { movieId: row.movieId, isWatched: row.isWatched, watchedAt: row.watchedAt, watchHistory: row.watchHistory, rating: row.rating, review: row.review, updatedAt: row.updatedAt } };
+    return { id: row.movieId, data: { movieId: row.movieId, isWatched: row.isWatched, watchedAt: row.watchedAt, watchHistory: row.watchHistory, rating: row.rating, review: row.review, reviewSpoiler: row.reviewSpoiler, updatedAt: row.updatedAt } };
   }
   if (p[0] === "chats" && p.length === 2) {
     const values = { id: p[1], participants: Array.isArray(data.participants) ? data.participants : [], lastMessage: data.lastMessage ?? null, lastMessageAt: data.lastMessageAt ? asDate(data.lastMessageAt) : null, lastMessageSenderId: data.lastMessageSenderId || null, unreadBy: Array.isArray(data.unreadBy) ? data.unreadBy : [], updatedAt: new Date() };

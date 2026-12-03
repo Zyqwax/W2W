@@ -45,6 +45,8 @@ function PublicProfileContent(props: { params: Promise<{ id: string }> }) {
   const [seriesLoading, setSeriesLoading] = useState(true);
   const [mySeries, setMySeries] = useState<TvLibraryItem[]>([]);
   const [mySeriesLoading, setMySeriesLoading] = useState(true);
+  const [targetReviews, setTargetReviews] = useState<any[]>([]);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
   const publicWatchedMovies = useMemo(() => rawPublicListMovies["watched"] || [], [rawPublicListMovies]);
   const publicWatchedIds = useMemo(() => new Set(publicWatchedMovies.map((movie) => String(movie.id))), [publicWatchedMovies]);
   const [copyingListId, setCopyingListId] = useState(null);
@@ -170,6 +172,17 @@ function PublicProfileContent(props: { params: Promise<{ id: string }> }) {
     return () => { active = false; };
   }, [language, rawPublicListMovies, region, visiblePublicLists]);
 
+  useEffect(() => {
+    if (!user || !targetUid) return undefined;
+    let active = true;
+    fetch(`/api/users/${encodeURIComponent(targetUid)}/reviews?lang=${encodeURIComponent(language)}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((data) => { if (active) setTargetReviews(Array.isArray(data?.items) ? data.items : []); })
+      .catch(() => { if (active) setTargetReviews([]); })
+      .finally(() => { if (active) setReviewsLoading(false); });
+    return () => { active = false; };
+  }, [user, targetUid, language]);
+
   // ── Controller actions ─────────────────────────────────────────────────
   const handleToggleFriend = async () => {
     try {
@@ -253,6 +266,8 @@ function PublicProfileContent(props: { params: Promise<{ id: string }> }) {
       t={t}
       publicLists={visiblePublicLists}
       publicListMovies={publicListMovies}
+      reviews={targetReviews}
+      reviewsLoading={reviewsLoading}
       series={targetSeries}
       seriesLoading={seriesLoading}
       mySeries={mySeries}

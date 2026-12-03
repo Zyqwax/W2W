@@ -11,7 +11,8 @@ export default function MovieCard({ movie, loading = false, watchedLabel = "Watc
   }
 
   const poster = movie?.posterPath || movie?.poster_path;
-  const rating = movie?.rating || movie?.voteAverage || movie?.vote_average;
+  const userRating = Number(movie?.rating) > 0 ? Number(movie.rating) : 0;
+  const tmdbRating = Number(movie?.voteAverage || movie?.vote_average) > 0 ? Number(movie.voteAverage || movie?.vote_average) : 0;
 
   return (
     <Link
@@ -46,7 +47,17 @@ export default function MovieCard({ movie, loading = false, watchedLabel = "Watc
           <span className="sr-only">{watchedLabel}</span>
         </span>
       )}
-      {rating > 0 && <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-md bg-bg/85 px-1.5 py-0.5 font-mono text-xs tabular-nums text-text"><Star size={11} strokeWidth={1.5} className="fill-amber-400 text-amber-400" />{Number(rating).toFixed(1)}</span>}
+      {userRating > 0 ? (
+        <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-md border border-accent/40 bg-bg/90 px-1.5 py-0.5 font-mono text-xs tabular-nums text-accent">
+          <Star size={11} strokeWidth={1.5} className="fill-amber-400 text-amber-400" />
+          {Number.isInteger(userRating) ? userRating : userRating.toFixed(1)}/10
+        </span>
+      ) : tmdbRating > 0 ? (
+        <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-md bg-bg/85 px-1.5 py-0.5 font-mono text-xs tabular-nums text-text">
+          <Star size={11} strokeWidth={1.5} className="fill-amber-400 text-amber-400" />
+          {tmdbRating.toFixed(1)}
+        </span>
+      ) : null}
     </Link>
   );
 }

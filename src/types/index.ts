@@ -60,6 +60,7 @@ export interface Movie {
   isWatched?: boolean;
   rating?: number;
   review?: string;
+  reviewSpoiler?: boolean;
   watchedAt?: number | null;
   addedAt?: number;
   watchHistory?: WatchHistoryEntry[];
@@ -76,6 +77,7 @@ export interface UserMovieState {
   isWatched: boolean;
   rating?: number;
   review?: string;
+  reviewSpoiler?: boolean;
   watchedAt?: number | null;
   addedAt?: number;
   watchHistory?: WatchHistoryEntry[];
