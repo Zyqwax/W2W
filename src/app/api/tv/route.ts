@@ -12,7 +12,14 @@ import {
 } from "@/lib/db/schema";
 
 import { tmdbTv, airedCatalog } from "@/lib/tmdb-tv";
-import { isAired, progressFor, type TvSeason, type TvShow } from "@/lib/tv";
+import {
+  airedRegularEpisodes,
+  isAired,
+  progressFor,
+  type TvEpisode,
+  type TvSeason,
+  type TvShow,
+} from "@/lib/tv";
 
 const statuses = ["watchlist", "watching", "completed", "on_hold", "dropped"];
 const validId = (id: unknown): id is string =>
@@ -196,6 +203,14 @@ export async function POST(request: NextRequest) {
     try { show = await tmdbTv<TvShow>(`/tv/${id}`); }
     catch { return Response.json({ error: "TMDB unavailable" }, { status: 502 }); }
     if (!show.name) return Response.json({ error: "Invalid TMDB data" }, { status: 502 });
+    let episodesToMark: TvEpisode[] = [];
+    if (body.status === "completed") {
+      try {
+        episodesToMark = airedRegularEpisodes(await airedCatalog(id, "tr", show));
+      } catch {
+        return Response.json({ error: "TMDB unavailable" }, { status: 502 });
+      }
+    }
     await db.transaction(async (tx) => {
       await tx
         .insert(tvSeries)
@@ -215,7 +230,29 @@ export async function POST(request: NextRequest) {
           target: [userTvSeries.userId, userTvSeries.seriesId],
           set: { status: body.status, updatedAt: new Date() },
         });
+      for (let i = 0; i < episodesToMark.length; i += 500) {
+        await tx
+          .insert(userTvEpisodes)
+          .values(
+            episodesToMark.slice(i, i + 500).map((ep) => ({
+              userId: uid,
+              seriesId: id,
+              seasonNumber: ep.season_number,
+              episodeNumber: ep.episode_number,
+            })),
+          )
+          .onConflictDoNothing();
+      }
     });
+    if (body.status === "completed") {
+      const episodes = await db
+        .select()
+        .from(userTvEpisodes)
+        .where(
+          and(eq(userTvEpisodes.userId, uid), eq(userTvEpisodes.seriesId, id)),
+        );
+      return Response.json({ ok: true, episodes });
+    }
   } else if (action === "season") {
     const { season, episodeNumbers, watched } = body;
     if (

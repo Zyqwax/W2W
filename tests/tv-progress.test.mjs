@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isAired, progressFor } from "../src/lib/tv.ts";
+import { isAired, airedRegularEpisodes, progressFor } from "../src/lib/tv.ts";
 const ep = (season, number, date = "2020-01-01") => ({
   season_number: season,
   episode_number: number,
@@ -46,3 +46,25 @@ test("undo restores the earliest unwatched episode; duplicate marks do not infla
 });
 test("empty catalog is valid", () =>
   assert.deepEqual(progressFor([], []), { total: 0, watched: 0, next: null }));
+test("airedRegularEpisodes excludes specials (season 0) and unaired episodes across seasons", () => {
+  const catalog = [
+    ep(0, 1, "2020-01-01"),
+    ep(0, 2, "2020-01-02"),
+    ep(1, 1, "2020-01-01"),
+    ep(1, 2, "2020-01-08"),
+    ep(2, 1, "2021-01-01"),
+    ep(2, 2, "2099-01-01"),
+    ep(2, 3, null),
+  ];
+  assert.deepEqual(
+    airedRegularEpisodes(catalog, "2025-01-01").map((e) => [
+      e.season_number,
+      e.episode_number,
+    ]),
+    [
+      [1, 1],
+      [1, 2],
+      [2, 1],
+    ],
+  );
+});

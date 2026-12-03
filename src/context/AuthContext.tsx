@@ -1,11 +1,59 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { authClient } from "@/lib/auth-client";
 import { db } from "@/lib/db-client";
 import { doc, getDoc, setDoc, serverTimestamp } from "@/lib/store-client";
 import { DEFAULT_LANGUAGE, DEFAULT_REGION, normalizeLanguage, normalizeRegion } from "@/lib/i18n";
 import type { AuthContextType, LanguageCode, RegionCode } from "@/types";
+
+const PREFS_STORAGE_KEY = "w2w_prefs_v1";
+
+type CachedPrefs = {
+  uid?: string;
+  language: LanguageCode;
+  region: RegionCode;
+};
+
+function readCachedPrefs(): CachedPrefs | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(PREFS_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return {
+      uid: typeof parsed?.uid === "string" ? parsed.uid : undefined,
+      language: normalizeLanguage(parsed?.language),
+      region: normalizeRegion(parsed?.region),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedPrefs(prefs: CachedPrefs) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(prefs));
+  } catch {
+    // Ignore storage quota or private mode errors.
+  }
+}
+
+function clearUserAppDataCache(uid?: string | null) {
+  if (typeof window === "undefined" || !uid) return;
+  try {
+    const prefix = `w2w_appdata_v1:${uid}:`;
+    for (let i = window.localStorage.length - 1; i >= 0; i--) {
+      const key = window.localStorage.key(i);
+      if (key && key.startsWith(prefix)) {
+        window.localStorage.removeItem(key);
+      }
+    }
+  } catch {
+    // Ignore storage errors.
+  }
+}
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
@@ -24,41 +72,108 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const session = sessionState.data as unknown as { user: { id: string; name: string; email: string; image?: string | null } } | null;
   const isPending = sessionState.isPending;
   const rawUser = session?.user;
-  const user = useMemo(() => rawUser ? ({
-    ...rawUser,
-    uid: rawUser.id,
-    displayName: rawUser.name,
-    photoURL: rawUser.image,
-  }) as AuthContextType["user"] : null, [rawUser]);
+  const rawId = rawUser?.id ?? null;
+  const rawName = rawUser?.name ?? null;
+  const rawEmail = rawUser?.email ?? null;
+  const rawImage = rawUser?.image ?? null;
+
+  const user = useMemo<AuthContextType["user"]>(() => {
+    if (!rawId) return null;
+    return {
+      id: rawId,
+      uid: rawId,
+      name: rawName ?? "",
+      displayName: rawName ?? "",
+      email: rawEmail ?? "",
+      image: rawImage,
+      photoURL: rawImage,
+    };
+  }, [rawId, rawName, rawEmail, rawImage]);
+
   const [profileLoading, setProfileLoading] = useState(true);
   const loading = isPending || profileLoading;
   const [language, setLanguage] = useState<LanguageCode>(DEFAULT_LANGUAGE);
   const [region, setRegion] = useState<RegionCode>(DEFAULT_REGION);
+  const loadedUidRef = useRef<string | null>(null);
+  const lastSeenUidRef = useRef<string | null>(null);
 
   useEffect(() => {
     let active = true;
+    const cached = readCachedPrefs();
+    if (!cached) return;
+    queueMicrotask(() => {
+      if (!active) return;
+      setLanguage((prev) => (prev === cached.language ? prev : cached.language));
+      setRegion((prev) => (prev === cached.region ? prev : cached.region));
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (isPending) return;
+
+    let active = true;
+    if (!rawId) {
+      loadedUidRef.current = null;
+      lastSeenUidRef.current = null;
+      queueMicrotask(() => {
+        if (active) setProfileLoading(false);
+      });
+      return () => { active = false; };
+    }
+
+    if (loadedUidRef.current === rawId) return;
+
+    const cached = readCachedPrefs();
+    const hasCachedForUser = cached?.uid === rawId;
+    queueMicrotask(() => {
+      if (!active) return;
+      if (hasCachedForUser) {
+        setLanguage((prev) => (prev === cached.language ? prev : cached.language));
+        setRegion((prev) => (prev === cached.region ? prev : cached.region));
+        setProfileLoading(false);
+      } else {
+        setProfileLoading(true);
+      }
+    });
+
     const loadProfile = async () => {
-      setLanguage(DEFAULT_LANGUAGE);
-      setRegion(DEFAULT_REGION);
-
       try {
-        if (user) {
-          const userRef = doc(db, "users", user.uid);
-          const profileSnap = await getDoc(userRef);
-          const profile = profileSnap.exists() ? profileSnap.data() : {};
-          if (active) {
-            setLanguage(normalizeLanguage(profile.language));
-            setRegion(normalizeRegion(profile.region));
-          }
+        const userRef = doc(db, "users", rawId);
+        const profileSnap = await getDoc(userRef);
+        const profile = profileSnap.exists() ? profileSnap.data() : {};
+        const nextLang = normalizeLanguage(profile.language);
+        const nextRegion = normalizeRegion(profile.region);
+        writeCachedPrefs({ uid: rawId, language: nextLang, region: nextRegion });
 
-          // Save basic profile info without replacing existing preferences.
+        if (active) {
+          loadedUidRef.current = rawId;
+          setLanguage((prev) => (prev === nextLang ? prev : nextLang));
+          setRegion((prev) => (prev === nextRegion ? prev : nextRegion));
+        }
+
+        const lastSeenKey = `w2w_last_seen_${rawId}`;
+        const alreadySentLastSeen =
+          lastSeenUidRef.current === rawId ||
+          (typeof window !== "undefined" && window.sessionStorage.getItem(lastSeenKey) === "1");
+
+        if (!alreadySentLastSeen) {
+          lastSeenUidRef.current = rawId;
+          if (typeof window !== "undefined") {
+            try {
+              window.sessionStorage.setItem(lastSeenKey, "1");
+            } catch {
+              // Ignore sessionStorage errors.
+            }
+          }
+          // Save basic profile info without replacing existing preferences or wiping client caches.
           await setDoc(userRef, {
-            uid: user.uid,
-            displayName: user.displayName,
-            photoURL: user.photoURL,
-            email: user.email,
+            uid: rawId,
+            displayName: rawName ?? "",
+            photoURL: rawImage,
+            email: rawEmail ?? "",
             lastSeen: serverTimestamp()
-          }, { merge: true });
+          }, { merge: true, silent: true });
         }
       } catch (error) {
         console.error("Error loading user profile:", error);
@@ -66,30 +181,29 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (active) setProfileLoading(false);
       }
     };
-    if (!isPending) {
-      setProfileLoading(true);
-      void loadProfile();
-    }
-    return () => { active = false; };
-  }, [isPending, rawUser, user]);
 
-  const loginWithGoogle = async () => {
+    void loadProfile();
+    return () => { active = false; };
+  }, [isPending, rawId, rawName, rawEmail, rawImage]);
+
+  const loginWithGoogle = useCallback(async () => {
     try {
       await authClient.signIn.social({ provider: "google", callbackURL: "/" });
     } catch (error) {
       console.error("Google login failed", error);
     }
-  };
+  }, []);
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     try {
+      clearUserAppDataCache(user?.uid);
       await authClient.signOut();
     } catch (error) {
       console.error("Logout failed", error);
     }
-  };
+  }, [user]);
 
-  const updatePreferences = async (preferences: { language?: string; region?: string }) => {
+  const updatePreferences = useCallback(async (preferences: { language?: string; region?: string }) => {
     if (!user) throw new Error("Not authenticated");
 
     const nextLanguage = normalizeLanguage(preferences.language ?? language);
@@ -97,6 +211,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const previous = { language, region };
     setLanguage(nextLanguage);
     setRegion(nextRegion);
+    writeCachedPrefs({ uid: user.uid, language: nextLanguage, region: nextRegion });
 
     try {
       await setDoc(doc(db, "users", user.uid), {
@@ -106,12 +221,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } catch (error) {
       setLanguage(previous.language);
       setRegion(previous.region);
+      writeCachedPrefs({ uid: user.uid, language: previous.language, region: previous.region });
       throw error;
     }
-  };
+  }, [user, language, region]);
+
+  const value = useMemo<AuthContextType>(() => ({
+    user,
+    loading,
+    loginWithGoogle,
+    logout,
+    language,
+    region,
+    updatePreferences,
+  }), [user, loading, loginWithGoogle, logout, language, region, updatePreferences]);
 
   return (
-    <AuthContext.Provider value={{ user, loading, loginWithGoogle, logout, language, region, updatePreferences }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );

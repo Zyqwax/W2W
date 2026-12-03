@@ -25,10 +25,8 @@
 *.pem
 
 # AI-generated planning notes
-/DB_SCHEMA_MIGRATION_PLAN.md
 /DESIGN_PLAN.md
-/TV_SERIES_IMPLEMENTATION_PLAN.md
-/TV_SERIES_VALIDATION.md
+/PROJECT_OVERVIEW.md
 
 # debug
 npm-debug.log*

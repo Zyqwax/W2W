@@ -13,8 +13,12 @@ export async function tmdbTv<T>(path: string, language = "tr"): Promise<T> {
   if (!response.ok) throw new Error("TMDB unavailable");
   return response.json();
 }
-export async function airedCatalog(id: string, language: string) {
-  const show = await tmdbTv<TvShow>(`/tv/${id}`, language);
+export async function airedCatalog(
+  id: string,
+  language = "tr",
+  existingShow?: TvShow,
+) {
+  const show = existingShow ?? (await tmdbTv<TvShow>(`/tv/${id}`, language));
   const seasons = (show.seasons || []).filter((s) => s.season_number > 0);
   const episodes: TvEpisode[] = [];
   // Bound upstream concurrency; season responses are shared with the detail endpoint cache.

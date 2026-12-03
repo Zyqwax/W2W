@@ -3,7 +3,7 @@ const SHELL_CACHE = `w2w-shell-${VERSION}`;
 const IMAGE_CACHE = `w2w-images-${VERSION}`;
 const PUBLIC_DATA_CACHE = `w2w-public-data-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
-const MAX_IMAGE_ENTRIES = 160;
+const MAX_IMAGE_ENTRIES = 400;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

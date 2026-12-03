@@ -155,7 +155,10 @@ export default function TvDetail() {
     },
     [id, language, seasons, tr],
   );
-  async function post(data: Record<string, unknown>, apply: () => void) {
+  async function post(
+    data: Record<string, unknown>,
+    apply: (payload?: { episodes?: EpisodeMark[] } | null) => void,
+  ) {
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
@@ -167,7 +170,10 @@ export default function TvDetail() {
         body: JSON.stringify({ id, ...data }),
       });
       if (!r.ok) throw Error();
-      apply();
+      const payload = (await r.json().catch(() => null)) as {
+        episodes?: EpisodeMark[];
+      } | null;
+      apply(payload);
       setProgress(null);
       setRevision((v) => v + 1);
     } catch {
@@ -302,7 +308,12 @@ export default function TvDetail() {
                     name: show.name,
                     posterPath: show.poster_path,
                   },
-                  () => setState({ status }),
+                  (payload) => {
+                    setState({ status });
+                    if (Array.isArray(payload?.episodes)) {
+                      setMarks(payload.episodes);
+                    }
+                  },
                 );
               }}
               className="min-h-12 w-full rounded-xl border border-border bg-surface-2 px-3 text-sm"

@@ -4,24 +4,65 @@ type Constraint = { kind: "where"; filter: Filter } | { kind: "order"; field: st
 type DocRecord = { id: string; data: Record<string, any> };
 
 const API = "/api/data";
-const DATA_POLL_MS = 30000;
+const DATA_POLL_MS = 120000;
 const CHAT_POLL_MS = 5000;
-const REQUEST_CACHE_MS = 1200;
+const REQUEST_CACHE_MS = 15000;
 const inFlightReads = new Map<string, Promise<unknown>>();
-const recentReads = new Map<string, { expiresAt: number; value: unknown }>();
-const refreshSubscribers = new Set<() => void>();
+const recentReads = new Map<string, { path: string; expiresAt: number; value: unknown }>();
+const refreshSubscribers = new Set<{ path: string; refresh: () => void }>();
 let refreshScheduled = false;
+let pendingChangedPaths: Set<string> | "all" = new Set();
 let cacheGeneration = 0;
 
-export function notifyDataChanged() {
+function parentPath(path: string) {
+  const index = path.lastIndexOf("/");
+  return index > 0 ? path.slice(0, index) : "";
+}
+
+function pathAffected(targetPath: string, changedPath: string) {
+  return (
+    targetPath === changedPath ||
+    parentPath(changedPath) === targetPath ||
+    targetPath.startsWith(`${changedPath}/`)
+  );
+}
+
+function pathFromUrl(url: string) {
+  try {
+    return new URL(url, "http://localhost").searchParams.get("path") || "";
+  } catch {
+    return "";
+  }
+}
+
+export function notifyDataChanged(changedPath?: string) {
   cacheGeneration++;
-  recentReads.clear();
-  inFlightReads.clear();
+  if (!changedPath) {
+    recentReads.clear();
+    inFlightReads.clear();
+    pendingChangedPaths = "all";
+  } else {
+    for (const [url, entry] of recentReads) {
+      if (pathAffected(entry.path, changedPath)) recentReads.delete(url);
+    }
+    for (const url of inFlightReads.keys()) {
+      if (pathAffected(pathFromUrl(url), changedPath)) inFlightReads.delete(url);
+    }
+    if (pendingChangedPaths !== "all") {
+      pendingChangedPaths.add(changedPath);
+    }
+  }
   if (refreshScheduled) return;
   refreshScheduled = true;
   queueMicrotask(() => {
+    const scope = pendingChangedPaths;
+    pendingChangedPaths = new Set();
     refreshScheduled = false;
-    refreshSubscribers.forEach((refresh) => refresh());
+    refreshSubscribers.forEach((subscriber) => {
+      if (scope === "all" || [...scope].some((path) => pathAffected(subscriber.path, path))) {
+        subscriber.refresh();
+      }
+    });
   });
 }
 
@@ -36,7 +77,7 @@ function makeUrl(ref: Ref) {
   return `${API}?${params}`;
 }
 
-async function request(url: string, init?: RequestInit) {
+async function request(url: string, init?: RequestInit, options?: { changedPath?: string; silent?: boolean }) {
   const method = init?.method || "GET";
   if (method === "GET") {
     const cached = recentReads.get(url);
@@ -45,18 +86,21 @@ async function request(url: string, init?: RequestInit) {
     if (pending) return pending;
   }
   const execute = async () => {
-  const response = await fetch(url, { ...init, headers: { "content-type": "application/json", ...init?.headers } });
-  if (!response.ok) throw new Error(`Database request failed (${response.status})`);
-  return response.status === 204 ? null : response.json();
+    const response = await fetch(url, { ...init, headers: { "content-type": "application/json", ...init?.headers } });
+    if (!response.ok) throw new Error(`Database request failed (${response.status})`);
+    return response.status === 204 ? null : response.json();
   };
   if (method !== "GET") {
     const value = await execute();
-    notifyDataChanged();
+    if (!options?.silent) notifyDataChanged(options?.changedPath);
     return value;
   }
   const generation = cacheGeneration;
+  const readPath = pathFromUrl(url);
   const pending = execute().then((value) => {
-    if (generation === cacheGeneration) recentReads.set(url, { value, expiresAt: Date.now() + REQUEST_CACHE_MS });
+    if (generation === cacheGeneration) {
+      recentReads.set(url, { path: readPath, value, expiresAt: Date.now() + REQUEST_CACHE_MS });
+    }
     return value;
   }).finally(() => {
     if (inFlightReads.get(url) === pending) inFlightReads.delete(url);
@@ -124,6 +168,9 @@ export function onSnapshot(ref: Ref, next: (snapshot: any) => void, error?: (err
   let active = true;
   let previous = "";
   let readVersion = 0;
+  let lastReadAt = 0;
+  const readUrl = ref.kind === "document" ? makeUrl(ref) : makeUrl({ ...ref, kind: "collection" });
+  const visibilityCooldown = ref.path.startsWith("chats") ? CHAT_POLL_MS : REQUEST_CACHE_MS;
   const read = async () => {
     if (!active || (typeof document !== "undefined" && document.hidden)) return;
     const version = ++readVersion;
@@ -137,43 +184,54 @@ export function onSnapshot(ref: Ref, next: (snapshot: any) => void, error?: (err
         snapshot = await getDocs(ref);
         serialized = JSON.stringify(snapshot.docs.map((item: any) => ({ id: item.id, data: item.data() })));
       }
-      if (active && version === readVersion && serialized !== previous) {
-        previous = serialized;
-        next(snapshot);
+      if (active && version === readVersion) {
+        lastReadAt = Date.now();
+        if (serialized !== previous) {
+          previous = serialized;
+          next(snapshot);
+        }
       }
     } catch (cause) {
       if (active && version === readVersion) error?.(cause);
     }
   };
   const onVisibilityChange = () => {
-    if (!document.hidden) {
-      recentReads.clear();
+    if (!document.hidden && Date.now() - lastReadAt >= visibilityCooldown) {
+      recentReads.delete(readUrl);
       void read();
     }
   };
-  const refresh = () => { void read(); };
-  refreshSubscribers.add(refresh);
+  const subscriber = { path: ref.path, refresh: () => { void read(); } };
+  refreshSubscribers.add(subscriber);
   if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisibilityChange);
   void read();
   const timer = setInterval(read, ref.path.startsWith("chats") ? CHAT_POLL_MS : DATA_POLL_MS);
   return () => {
     active = false;
     clearInterval(timer);
-    refreshSubscribers.delete(refresh);
+    refreshSubscribers.delete(subscriber);
     if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisibilityChange);
   };
 }
 
-export function setDoc(ref: Ref, data: Record<string, any>, options?: { merge?: boolean; createOnly?: boolean }) {
-  return request(API, { method: "POST", body: JSON.stringify({ path: ref.path, data, merge: options?.merge, createOnly: options?.createOnly }) });
+export function setDoc(ref: Ref, data: Record<string, any>, options?: { merge?: boolean; createOnly?: boolean; silent?: boolean }) {
+  return request(
+    API,
+    { method: "POST", body: JSON.stringify({ path: ref.path, data, merge: options?.merge, createOnly: options?.createOnly }) },
+    { changedPath: ref.path, silent: options?.silent },
+  );
 }
 
 export function updateDoc(ref: Ref, data: Record<string, any>) {
-  return request(API, { method: "PATCH", body: JSON.stringify({ path: ref.path, data }) });
+  return request(
+    API,
+    { method: "PATCH", body: JSON.stringify({ path: ref.path, data }) },
+    { changedPath: ref.path },
+  );
 }
 
 export function deleteDoc(ref: Ref) {
-  return request(`${API}?path=${encodeURIComponent(ref.path)}`, { method: "DELETE" });
+  return request(`${API}?path=${encodeURIComponent(ref.path)}`, { method: "DELETE" }, { changedPath: ref.path });
 }
 
 export function addDoc(ref: Ref, data: Record<string, any>) {

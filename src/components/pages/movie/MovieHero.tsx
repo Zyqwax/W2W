@@ -14,7 +14,7 @@ export default function MovieHero({ movie, onBack, userStatus, t }) {
         <ArrowLeft size={17} aria-hidden="true" />{t("common.back")}
       </button>
       <div className="relative isolate min-h-[390px] overflow-hidden rounded-[28px] border border-border bg-surface shadow-xl sm:min-h-[430px] lg:min-h-[470px]">
-        {movie.backdropPath && <Image src={tmdbImage("original", movie.backdropPath)} alt="" fill priority sizes="(max-width: 1024px) 100vw, 1440px" className="object-cover object-center" unoptimized />}
+        {movie.backdropPath && <Image src={tmdbImage("w1280", movie.backdropPath)} alt="" fill preload sizes="(max-width: 1024px) 100vw, 1440px" className="object-cover object-center" unoptimized />}
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(9,9,11,.98)_0%,rgba(9,9,11,.86)_42%,rgba(9,9,11,.45)_100%)]" />
         <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(9,9,11,.92)_0%,transparent_45%,rgba(9,9,11,.18)_100%)]" />
         <div className="relative flex min-h-[390px] flex-col justify-end gap-5 p-5 text-text sm:min-h-[430px] sm:flex-row sm:items-end sm:gap-8 sm:p-8 lg:min-h-[470px] lg:gap-10 lg:p-10">

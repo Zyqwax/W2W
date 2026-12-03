@@ -107,6 +107,11 @@ export function isAired(
 ) {
   return ep.episode_number > 0 && !!ep.air_date && ep.air_date <= today;
 }
+export function airedRegularEpisodes<
+  T extends Pick<TvEpisode, "season_number" | "episode_number" | "air_date">,
+>(episodes: T[], today = new Date().toISOString().slice(0, 10)): T[] {
+  return episodes.filter((e) => e.season_number > 0 && isAired(e, today));
+}
 export function progressFor(
   episodes: TvEpisode[],
   marks: EpisodeMark[],
@@ -114,13 +119,11 @@ export function progressFor(
   const keys = new Set(
     marks.map((m) => `${m.seasonNumber}:${m.episodeNumber}`),
   );
-  const aired = episodes
-    .filter((e) => e.season_number > 0 && isAired(e))
-    .sort(
-      (a, b) =>
-        a.season_number - b.season_number ||
-        a.episode_number - b.episode_number,
-    );
+  const aired = airedRegularEpisodes(episodes).sort(
+    (a, b) =>
+      a.season_number - b.season_number ||
+      a.episode_number - b.episode_number,
+  );
   return {
     total: aired.length,
     watched: aired.filter((e) =>

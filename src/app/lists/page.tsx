@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { collection, deleteDoc, doc, getDocs, onSnapshot, setDoc, updateDoc, serverTimestamp } from "@/lib/store-client";
 import { useRouter } from "next/navigation";
 import { db } from "@/lib/db-client";
@@ -26,6 +26,7 @@ export default function ListsPage() {
   const [listsLoaded, setListsLoaded] = useState(false);
   const [loadedListIds, setLoadedListIds] = useState<string[]>([]);
   const [tvLists, setTvLists] = useState<Record<string, any[]>>({});
+  const ensuredListsUidRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!user || !lists.length) return;
@@ -46,25 +47,49 @@ export default function ListsPage() {
 
   useEffect(() => {
     if (!user) return undefined;
-    ensureDefaultLists(user.uid).catch((error) => console.error("Default lists error:", error));
 
-    let movieUnsubscribers = new Map();
+    const movieUnsubscribers = new Map();
     const unsubscribeLists = onSnapshot(
       collection(db, "users", user.uid, "lists"),
       (snapshot) => {
         const nextLists = snapshot.docs
           .map((item) => ({ id: item.id, ...item.data() } as any))
           .sort((a, b) => (a.id === "wishlist" ? -1 : b.id === "wishlist" ? 1 : a.id === "watched" ? -1 : b.id === "watched" ? 1 : (a.name || "").localeCompare(b.name || "")));
+
+        if (
+          ensuredListsUidRef.current !== user.uid &&
+          (!nextLists.some((l) => l.id === "wishlist") || !nextLists.some((l) => l.id === "watched"))
+        ) {
+          ensuredListsUidRef.current = user.uid;
+          ensureDefaultLists(user.uid).catch((error) => console.error("Default lists error:", error));
+        }
+
         setLists(nextLists);
-        movieUnsubscribers.forEach((unsubscribe) => unsubscribe());
-        movieUnsubscribers = new Map();
-        setListMovies({});
-        setLoadedListIds([]);
         // Default lists are created asynchronously on first visit; don't flash the
         // empty state if the first poll wins that race.
         if (nextLists.length > 0) setListsLoaded(true);
 
+        const nextIds = new Set(nextLists.map((list) => list.id));
+        const removedIds: string[] = [];
+        for (const [listId, unsubscribe] of movieUnsubscribers.entries()) {
+          if (!nextIds.has(listId)) {
+            unsubscribe();
+            movieUnsubscribers.delete(listId);
+            removedIds.push(listId);
+          }
+        }
+
+        if (removedIds.length) {
+          setListMovies((current) => {
+            const next = { ...current };
+            for (const listId of removedIds) delete next[listId];
+            return next;
+          });
+          setLoadedListIds((current) => current.filter((listId) => nextIds.has(listId)));
+        }
+
         nextLists.forEach((list) => {
+          if (movieUnsubscribers.has(list.id)) return;
           const unsubscribeMovies = onSnapshot(
             collection(db, "users", user.uid, "lists", list.id, "movies"),
             (movieSnapshot) => {
