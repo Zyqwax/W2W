@@ -1,5 +1,6 @@
 import { and, eq, or } from "drizzle-orm";
 import { auth } from "@/lib/auth";
+import { rejectIfBanned } from "@/lib/ban";
 import { db } from "@/lib/db";
 import { friendRequests, friends, user } from "@/lib/db/schema";
 import { rejectUnsafeWrite } from "@/lib/request-security";
@@ -7,6 +8,8 @@ import { rejectUnsafeWrite } from "@/lib/request-security";
 export async function GET(request: Request) {
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session?.user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  const banned = await rejectIfBanned(session.user.id, "any");
+  if (banned) return banned;
   const uid = session.user.id;
   const rows = await db.select().from(friendRequests).where(or(eq(friendRequests.senderId, uid), eq(friendRequests.recipientId, uid)));
   const incoming = await Promise.all(rows.filter((row) => row.recipientId === uid).map(async (row) => {
@@ -20,6 +23,8 @@ export async function POST(request: Request) {
   const rejected = rejectUnsafeWrite(request); if (rejected) return rejected;
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session?.user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  const banned = await rejectIfBanned(session.user.id, "write");
+  if (banned) return banned;
   try {
     const body = await request.json();
     const uid = session.user.id;

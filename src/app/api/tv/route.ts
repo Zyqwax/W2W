@@ -2,6 +2,7 @@ import { rejectUnsafeWrite } from "@/lib/request-security";
 import { NextRequest } from "next/server";
 import { and, eq, count } from "drizzle-orm";
 import { auth } from "@/lib/auth";
+import { rejectIfBanned } from "@/lib/ban";
 import { db } from "@/lib/db";
 import {
   tvSeries,
@@ -33,6 +34,8 @@ export async function GET(request: NextRequest) {
   const current = await session(request);
   if (!current)
     return Response.json({ error: "Unauthorized" }, { status: 401 });
+  const banned = await rejectIfBanned(current.user.id, "any");
+  if (banned) return banned;
   const params = request.nextUrl.searchParams;
   const action = params.get("action");
   if (action === "library") {
@@ -164,6 +167,8 @@ export async function POST(request: NextRequest) {
   const current = await session(request);
   if (!current)
     return Response.json({ error: "Unauthorized" }, { status: 401 });
+  const banned = await rejectIfBanned(current.user.id, "write");
+  if (banned) return banned;
   let body: {
     action?: string;
     id?: string;

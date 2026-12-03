@@ -1,6 +1,8 @@
 import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
+import { isAdminEmail } from "@/lib/admin-emails";
+import { rejectIfBanned } from "@/lib/ban";
 import { db } from "@/lib/db";
 import { safeAvatarUrl } from "@/lib/avatar-url";
 import { rejectUnsafeWrite } from "@/lib/request-security";
@@ -66,7 +68,23 @@ async function readDocument(path: string, session: Session = null): Promise<DocR
   }
   if (p[0] === "users" && p.length === 2) {
     const [row] = await db.select().from(user).where(eq(user.id, p[1])).limit(1);
-    return row ? { id: row.id, data: { uid: row.id, displayName: row.name, photoURL: row.image, ...(session?.user.id === row.id ? { email: row.email, language: row.language, region: row.region, lastSeen: row.lastSeenAt } : {}) } } : null;
+    return row ? {
+      id: row.id,
+      data: {
+        uid: row.id,
+        displayName: row.name,
+        photoURL: row.image,
+        ...(session?.user.id === row.id ? {
+          email: row.email,
+          language: row.language,
+          region: row.region,
+          lastSeen: row.lastSeenAt,
+          isAdmin: isAdminEmail(row.email),
+          banType: row.banType,
+          banReason: row.banReason,
+        } : {}),
+      },
+    } : null;
   }
   if (p[0] === "users" && p[2] === "lists" && p.length === 4) {
     const [row] = await db.select().from(lists).where(and(eq(lists.userId, p[1]), eq(lists.id, p[3]))).limit(1);
@@ -208,6 +226,10 @@ async function getData(request: NextRequest) {
   const path = cleanPath(request.nextUrl.searchParams.get("path"));
   const isCollection = request.nextUrl.searchParams.get("collection") === "1";
   const session = await sessionFor(request);
+  if (session?.user) {
+    const banned = await rejectIfBanned(session.user.id, "any");
+    if (banned) return banned;
+  }
   if (!(await canAccess(path, "GET", session))) return Response.json({ error: "Forbidden" }, { status: 403 });
   if (!isCollection) return Response.json(await readDocument(path, session));
   return Response.json(filterAndOrder(await readCollection(path, session), request));
@@ -290,6 +312,8 @@ async function writeData(request: NextRequest, mode: "set" | "update") {
   const path = cleanPath(body.path);
   const session = await sessionFor(request);
   if (!session?.user || !(await canAccess(path, "POST", session))) return Response.json({ error: "Forbidden" }, { status: 403 });
+  const banned = await rejectIfBanned(session.user.id, "write");
+  if (banned) return banned;
   const p = path.split("/");
   if (p[0] === "users" && p[2] === "friends") return Response.json({ error: "Use friend requests" }, { status: 403 });
   if (p[0] === "chats" && p.length === 2) {
@@ -329,6 +353,8 @@ export async function DELETE(request: NextRequest) {
     const path = cleanPath(request.nextUrl.searchParams.get("path"));
     const session = await sessionFor(request);
     if (!session?.user || !(await canAccess(path, "DELETE", session))) return Response.json({ error: "Forbidden" }, { status: 403 });
+    const banned = await rejectIfBanned(session.user.id, "write");
+    if (banned) return banned;
     const p = path.split("/");
     if (p[0] === "users" && p[2] === "lists" && p.length === 4) await db.delete(lists).where(and(eq(lists.userId, p[1]), eq(lists.id, p[3])));
     else if (p[0] === "users" && p[2] === "lists" && p.length === 6 && p[4] === "movies") {

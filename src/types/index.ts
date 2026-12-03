@@ -147,12 +147,15 @@ export interface AuthContextType {
     photoURL?: string | null;
   } | null;
   loading: boolean;
+  isAdmin: boolean;
+  banInfo: { type: "full" | "restricted"; reason: string | null } | null;
   loginWithGoogle: () => Promise<void>;
   logout: () => Promise<void>;
   language: LanguageCode;
   region: RegionCode;
   updatePreferences: (preferences: { language?: string; region?: string }) => Promise<void>;
   updateDisplayName: (displayName: string) => Promise<void>;
+  removeProfilePhoto: () => Promise<void>;
 }
 
 export interface AppDataContextType {

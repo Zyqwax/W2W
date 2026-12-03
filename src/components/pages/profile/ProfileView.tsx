@@ -151,6 +151,8 @@ function Attribution({ t }) {
 
 export default function ProfileView({
   user,
+  isAdmin = false,
+  banInfo = null,
   language,
   region,
   movies,
@@ -163,11 +165,14 @@ export default function ProfileView({
   preferenceStatus,
   onPreferenceChange,
   onUpdateDisplayName,
+  onRemoveProfilePhoto,
   onShare,
   onLogout,
   t,
 }: {
   user: any;
+  isAdmin?: boolean;
+  banInfo?: { type: "full" | "restricted"; reason: string | null } | null;
   language: string;
   region: string;
   movies: any;
@@ -180,6 +185,7 @@ export default function ProfileView({
   preferenceStatus: string;
   onPreferenceChange: (field: string, value: string) => Promise<void>;
   onUpdateDisplayName: (displayName: string) => Promise<void>;
+  onRemoveProfilePhoto: () => Promise<void>;
   onShare: () => void;
   onLogout: () => Promise<void>;
   t: (key: string, values?: Record<string, any>) => string;
@@ -226,8 +232,21 @@ export default function ProfileView({
   return (
     <main className="min-h-full overflow-hidden bg-bg px-4 py-8 text-text sm:px-6 lg:px-8 lg:py-8">
       <div className="mx-auto max-w-5xl">
+        {banInfo?.type === "restricted" && (
+          <div className="mb-4 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning">
+            <p className="font-medium">
+              {tr ? "Hesabınız yazma işlemlerine kısıtlandı." : "Your account has restricted write access."}
+            </p>
+            {banInfo.reason && (
+              <p className="mt-1 text-xs text-muted">
+                {tr ? "Sebep:" : "Reason:"} {banInfo.reason}
+              </p>
+            )}
+          </div>
+        )}
         <ProfileHeader
           user={user}
+          isAdmin={isAdmin}
           language={language}
           onShare={onShare}
           onOpenSettings={() => setSettingsOpen(true)}
@@ -384,9 +403,12 @@ export default function ProfileView({
         <PreferencesSection
           key={settingsOpen ? "open" : "closed"}
           displayName={user.displayName || ""}
+          photoURL={user.photoURL || null}
+          email={user.email || ""}
           language={language}
           region={region}
           onUpdateDisplayName={onUpdateDisplayName}
+          onRemovePhoto={onRemoveProfilePhoto}
           onChange={onPreferenceChange}
           status={preferenceStatus}
           onLogout={onLogout}

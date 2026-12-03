@@ -58,12 +58,15 @@ function clearUserAppDataCache(uid?: string | null) {
 const AuthContext = createContext<AuthContextType>({
   user: null,
   loading: true,
+  isAdmin: false,
+  banInfo: null,
   loginWithGoogle: async () => {},
   logout: async () => {},
   language: DEFAULT_LANGUAGE,
   region: DEFAULT_REGION,
   updatePreferences: async () => {},
   updateDisplayName: async () => {},
+  removeProfilePhoto: async () => {},
 });
 
 export const useAuth = () => useContext(AuthContext);
@@ -78,23 +81,27 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const rawEmail = rawUser?.email ?? null;
   const rawImage = rawUser?.image ?? null;
   const [displayNameOverride, setDisplayNameOverride] = useState<string | null>(null);
+  const [photoUrlOverride, setPhotoUrlOverride] = useState<string | null | undefined>(undefined);
 
   const user = useMemo<AuthContextType["user"]>(() => {
     if (!rawId) return null;
     const resolvedName = displayNameOverride ?? rawName ?? "";
+    const resolvedImage = photoUrlOverride !== undefined ? photoUrlOverride : rawImage;
     return {
       id: rawId,
       uid: rawId,
       name: resolvedName,
       displayName: resolvedName,
       email: rawEmail ?? "",
-      image: rawImage,
-      photoURL: rawImage,
+      image: resolvedImage,
+      photoURL: resolvedImage,
     };
-  }, [rawId, rawName, rawEmail, rawImage, displayNameOverride]);
+  }, [rawId, rawName, rawEmail, rawImage, displayNameOverride, photoUrlOverride]);
 
   const [profileLoading, setProfileLoading] = useState(true);
   const loading = isPending || profileLoading;
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [banInfo, setBanInfo] = useState<AuthContextType["banInfo"]>(null);
   const [language, setLanguage] = useState<LanguageCode>(DEFAULT_LANGUAGE);
   const [region, setRegion] = useState<RegionCode>(DEFAULT_REGION);
   const loadedUidRef = useRef<string | null>(null);
@@ -122,6 +129,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       queueMicrotask(() => {
         if (!active) return;
         setDisplayNameOverride(null);
+        setPhotoUrlOverride(undefined);
+        setIsAdmin(false);
+        setBanInfo(null);
         setProfileLoading(false);
       });
       return () => { active = false; };
@@ -155,8 +165,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           loadedUidRef.current = rawId;
           setLanguage((prev) => (prev === nextLang ? prev : nextLang));
           setRegion((prev) => (prev === nextRegion ? prev : nextRegion));
+          setIsAdmin(Boolean(profile.isAdmin));
+          setBanInfo(
+            profile.banType === "full" || profile.banType === "restricted"
+              ? { type: profile.banType, reason: profile.banReason ?? null }
+              : null,
+          );
           if (typeof profile.displayName === "string" && profile.displayName.trim() && profile.displayName !== rawName) {
             setDisplayNameOverride(profile.displayName);
+          }
+          if (profileSnap.exists() && profile.photoURL !== rawImage) {
+            setPhotoUrlOverride(typeof profile.photoURL === "string" ? profile.photoURL : null);
           }
         }
 
@@ -174,11 +193,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
               // Ignore sessionStorage errors.
             }
           }
-          // Save basic profile info without replacing existing preferences or custom display name.
+          // Save basic profile info without replacing existing preferences, custom display name, or removed photo.
           await setDoc(userRef, {
             uid: rawId,
             ...(profile.displayName ? {} : { displayName: rawName ?? "" }),
-            photoURL: rawImage,
             email: rawEmail ?? "",
             lastSeen: serverTimestamp()
           }, { merge: true, silent: true });
@@ -249,16 +267,31 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [user, displayNameOverride]);
 
+  const removeProfilePhoto = useCallback(async () => {
+    if (!user) throw new Error("Not authenticated");
+    const previous = photoUrlOverride;
+    setPhotoUrlOverride(null);
+    try {
+      await setDoc(doc(db, "users", user.uid), { photoURL: null }, { merge: true, silent: true });
+    } catch (error) {
+      setPhotoUrlOverride(previous);
+      throw error;
+    }
+  }, [user, photoUrlOverride]);
+
   const value = useMemo<AuthContextType>(() => ({
     user,
     loading,
+    isAdmin,
+    banInfo,
     loginWithGoogle,
     logout,
     language,
     region,
     updatePreferences,
     updateDisplayName,
-  }), [user, loading, loginWithGoogle, logout, language, region, updatePreferences, updateDisplayName]);
+    removeProfilePhoto,
+  }), [user, loading, isAdmin, banInfo, loginWithGoogle, logout, language, region, updatePreferences, updateDisplayName, removeProfilePhoto]);
 
   return (
     <AuthContext.Provider value={value}>

@@ -1,11 +1,14 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { auth } from "@/lib/auth";
+import { rejectIfBanned } from "@/lib/ban";
 import { db } from "@/lib/db";
 import { friends, lists, movieLocalizations, movies, user, watchLogs } from "@/lib/db/schema";
 
 export async function GET(request: Request) {
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session?.user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  const banned = await rejectIfBanned(session.user.id, "any");
+  if (banned) return banned;
   const locale = new URL(request.url).searchParams.get("lang") === "en" ? "en-US" : "tr-TR";
   const rows = await db.select({ userId: user.id, userName: user.name, userImage: user.image, movieId: movies.id, title: movieLocalizations.title, originalTitle: movies.originalTitle, posterPath: movies.posterPath, watchedAt: watchLogs.watchedAt })
     .from(friends)

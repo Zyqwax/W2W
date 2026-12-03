@@ -1,9 +1,12 @@
 import { auth } from "@/lib/auth";
+import { rejectIfBanned } from "@/lib/ban";
 import { allowCatalogRequest } from "@/lib/rate-limit";
 
 export async function GET(request: Request) {
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session?.user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  const banned = await rejectIfBanned(session.user.id, "any");
+  if (banned) return banned;
   if (!await allowCatalogRequest(session.user.id)) return Response.json({ error: "Too many requests" }, { status: 429, headers: { "Retry-After": "60" } });
   const params = new URL(request.url).searchParams;
   const action = params.get("action");

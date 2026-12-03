@@ -1,8 +1,15 @@
-import { ArrowLeft } from "lucide-react";
+"use client";
+
+import { useState } from "react";
+import { ArrowLeft, Flag } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
+import ReportModal from "@/components/ReportModal";
 import FriendshipButton from "./FriendshipButton";
 
 export default function PublicProfileHeader({ targetUser, isFriend, isPreview = false, requestStatus, language, onBack, onToggleFriend, t }) {
+  const [reportOpen, setReportOpen] = useState(false);
+  const tr = language !== "en";
+
   return (
     <header className="border-b border-border bg-surface">
       <div className="mx-auto max-w-5xl px-4 pb-8 pt-4 sm:px-6 sm:pb-8 md:px-8">
@@ -35,16 +42,37 @@ export default function PublicProfileHeader({ targetUser, isFriend, isPreview = 
           </div>
 
           {!isPreview && (
-            <FriendshipButton
-              isFriend={isFriend}
-              requestStatus={requestStatus}
-              language={language}
-              onToggleFriend={onToggleFriend}
-              t={t}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <FriendshipButton
+                isFriend={isFriend}
+                requestStatus={requestStatus}
+                language={language}
+                onToggleFriend={onToggleFriend}
+                t={t}
+              />
+              <button
+                type="button"
+                onClick={() => setReportOpen(true)}
+                aria-label={tr ? "Kullanıcıyı bildir" : "Report user"}
+                title={tr ? "Kullanıcıyı bildir" : "Report user"}
+                className="grid min-h-11 min-w-11 place-items-center rounded-[10px] border border-border bg-surface-2 text-muted transition-colors duration-150 hover:border-danger/50 hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <Flag size={16} strokeWidth={1.5} aria-hidden="true" />
+              </button>
+            </div>
           )}
         </div>
       </div>
+      {!isPreview && targetUser?.uid && (
+        <ReportModal
+          open={reportOpen}
+          onClose={() => setReportOpen(false)}
+          targetType="user"
+          targetId={targetUser.uid}
+          targetLabel={targetUser.displayName || undefined}
+          language={language}
+        />
+      )}
     </header>
   );
 }

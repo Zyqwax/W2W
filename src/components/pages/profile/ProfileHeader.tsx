@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Eye, Settings2, Share2 } from "lucide-react";
+import { Eye, Settings2, Share2, Shield } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
 
-export default function ProfileHeader({ user, language, onShare, onOpenSettings, t }) {
+export default function ProfileHeader({ user, isAdmin = false, language, onShare, onOpenSettings, t }) {
   const en = language === "en";
   return (
     <header className="rounded-2xl border border-border bg-surface">
@@ -24,6 +24,15 @@ export default function ProfileHeader({ user, language, onShare, onOpenSettings,
         </div>
 
         <div className="flex flex-wrap gap-2 sm:justify-end">
+          {isAdmin && (
+            <Link
+              href="/admin"
+              className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-accent/40 bg-accent/10 px-3.5 text-xs font-medium text-accent transition-colors duration-150 hover:bg-accent/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:flex-none sm:text-sm"
+            >
+              <Shield size={16} strokeWidth={1.5} aria-hidden="true" />
+              <span>Admin Panel</span>
+            </Link>
+          )}
           <Link
             href={`/u/${user.uid}?preview=1`}
             className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-border bg-surface-2 px-3.5 text-xs font-medium text-text transition-colors duration-150 hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:flex-none sm:text-sm"

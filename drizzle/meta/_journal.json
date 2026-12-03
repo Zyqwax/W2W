@@ -50,6 +50,20 @@
       "when": 1795874782606,
       "tag": "0006_mature_maximus",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796311232888,
+      "tag": "0007_sour_nightcrawler",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796312183533,
+      "tag": "0008_equal_maggott",
+      "breakpoints": true
     }
   ]
 }

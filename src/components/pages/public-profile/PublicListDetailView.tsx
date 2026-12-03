@@ -5,8 +5,9 @@ import ListSortSelect from "@/components/pages/list-detail/ListSortSelect";
 import { sortListItems, type ListSort } from "@/lib/list-sort";
 import SeriesCard from "@/components/tv/SeriesCard";
 import Link from "next/link";
-import { ArrowLeft, Globe2 } from "lucide-react";
+import { ArrowLeft, Flag, Globe2 } from "lucide-react";
 import Badge from "@/components/ui/Badge";
+import ReportModal from "@/components/ReportModal";
 import ListMovieGrid from "@/components/pages/list-detail/ListMovieGrid";
 
 function listTitle(list, ownerName, t) {
@@ -26,6 +27,7 @@ export default function PublicListDetailView({
 }) {
   const title = listTitle(list, ownerName, t);
   const [sort, setSort] = useState<ListSort>("default");
+  const [reportOpen, setReportOpen] = useState(false);
   const movieOnly = series.length === 0;
   const effectiveSort = !movieOnly && sort.startsWith("release-") ? "default" : sort;
   const sortedMovies = useMemo(() => sortListItems(movies, effectiveSort, language), [movies, effectiveSort, language]);
@@ -42,12 +44,25 @@ export default function PublicListDetailView({
       </Link>
 
       <header className="mb-8 border-b border-border pb-6">
-        <p className="mb-2 text-sm font-medium text-accent">
-          {t("lists.public")}
-        </p>
-        <h1 className="font-syne text-3xl font-bold text-text md:text-4xl">
-          {title}
-        </h1>
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="mb-2 text-sm font-medium text-accent">
+              {t("lists.public")}
+            </p>
+            <h1 className="font-syne text-3xl font-bold text-text md:text-4xl">
+              {title}
+            </h1>
+          </div>
+          <button
+            type="button"
+            onClick={() => setReportOpen(true)}
+            aria-label={language === "tr" ? "Listeyi bildir" : "Report list"}
+            title={language === "tr" ? "Listeyi bildir" : "Report list"}
+            className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded-[10px] border border-border bg-surface text-muted transition-colors duration-150 hover:border-danger/50 hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <Flag size={16} strokeWidth={1.5} aria-hidden="true" />
+          </button>
+        </div>
         <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted">
           <span>
             {movies.length + series.length}{" "}
@@ -59,6 +74,14 @@ export default function PublicListDetailView({
           </Badge>
         </div>
       </header>
+      <ReportModal
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+        targetType="list"
+        targetId={`${targetUid}:${list.id}`}
+        targetLabel={title}
+        language={language}
+      />
 
       <ListSortSelect value={effectiveSort} onChange={setSort} language={language} movieOnly={movieOnly} />
       {(movies.length > 0 || !series.length) && (

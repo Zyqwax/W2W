@@ -8,7 +8,7 @@ import { translate } from "@/lib/i18n";
 import ProfileView, { ProfileLoading } from "@/components/pages/profile/ProfileView";
 
 export default function ProfilePage() {
-  const { user, loading, logout, language, region, updatePreferences, updateDisplayName } = useAuth();
+  const { user, loading, isAdmin, banInfo, logout, language, region, updatePreferences, updateDisplayName, removeProfilePhoto } = useAuth();
   const { movies, friends } = useAppData();
   const router = useRouter();
   const t = (key: string, values?: Record<string, any>) => translate(language, key, values);
@@ -67,6 +67,8 @@ export default function ProfilePage() {
   return (
     <ProfileView
       user={user}
+      isAdmin={isAdmin}
+      banInfo={banInfo}
       language={language}
       region={region}
       movies={movies}
@@ -79,6 +81,7 @@ export default function ProfilePage() {
       preferenceStatus={preferenceStatus}
       onPreferenceChange={handlePreferenceChange}
       onUpdateDisplayName={updateDisplayName}
+      onRemoveProfilePhoto={removeProfilePhoto}
       onShare={handleShareProfile}
       onLogout={logout}
       t={t}

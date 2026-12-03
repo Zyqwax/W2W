@@ -1,12 +1,15 @@
 import { rejectUnsafeWrite } from "@/lib/request-security";
 import { and, desc, eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
+import { rejectIfBanned } from "@/lib/ban";
 import { db } from "@/lib/db";
 import { friends, movieLocalizations, movies, recommendations, user, watchLogs, wishlist } from "@/lib/db/schema";
 
 export async function GET(request: Request) {
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session?.user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  const banned = await rejectIfBanned(session.user.id, "any");
+  if (banned) return banned;
   const locale = new URL(request.url).searchParams.get("lang") === "en" ? "en-US" : "tr-TR";
   const rows = await db.select({ senderId: recommendations.senderId, movieId: recommendations.movieId, createdAt: recommendations.createdAt, senderName: user.name, senderImage: user.image, title: movieLocalizations.title, originalTitle: movies.originalTitle, posterPath: movies.posterPath, savedMovieId: wishlist.movieId, watched: watchLogs.isWatched })
     .from(recommendations)
@@ -23,6 +26,8 @@ export async function POST(request: Request) {
   const rejected = rejectUnsafeWrite(request); if (rejected) return rejected;
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session?.user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  const banned = await rejectIfBanned(session.user.id, "write");
+  if (banned) return banned;
   try {
     const body = await request.json();
     const movieId = typeof body.movieId === "string" ? body.movieId : "";

@@ -20,6 +20,9 @@ export const user = pgTable("user", {
   image: text("image"),
   language: text("language").notNull().default("tr"),
   region: text("region").notNull().default("TR"),
+  banType: text("ban_type"),
+  banReason: text("ban_reason"),
+  bannedAt: timestamp("banned_at", { withTimezone: true }),
   lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -252,4 +255,51 @@ export const appDocument = pgTable("app_document", {
 }, (table) => [
   index("app_document_collection_idx").on(table.collectionPath),
   uniqueIndex("app_document_collection_id_idx").on(table.collectionPath, table.documentId),
+]);
+
+export const reports = pgTable("reports", {
+  id: text("id").primaryKey(),
+  reporterId: text("reporter_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  targetType: text("target_type").notNull(),
+  targetId: text("target_id").notNull(),
+  targetUserId: text("target_user_id").references(() => user.id, { onDelete: "set null" }),
+  reason: text("reason").notNull(),
+  details: text("details"),
+  status: text("status").notNull().default("open"),
+  resolvedBy: text("resolved_by").references(() => user.id, { onDelete: "set null" }),
+  resolutionNote: text("resolution_note"),
+  resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index("reports_status_created_idx").on(table.status, table.createdAt),
+  index("reports_target_user_idx").on(table.targetUserId),
+]);
+
+export const adminAuditLogs = pgTable("admin_audit_logs", {
+  id: text("id").primaryKey(),
+  adminUserId: text("admin_user_id").references(() => user.id, { onDelete: "set null" }),
+  adminEmail: text("admin_email").notNull(),
+  action: text("action").notNull(),
+  targetType: text("target_type").notNull(),
+  targetId: text("target_id").notNull(),
+  reason: text("reason"),
+  metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+  ipAddress: text("ip_address"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index("admin_audit_logs_created_idx").on(table.createdAt),
+  index("admin_audit_logs_action_idx").on(table.action),
+]);
+
+export const loginLogs = pgTable("login_logs", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+  email: text("email"),
+  event: text("event").notNull(),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [
+  index("login_logs_created_idx").on(table.createdAt),
+  index("login_logs_event_idx").on(table.event),
 ]);

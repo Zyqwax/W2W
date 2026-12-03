@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { rejectIfBanned } from "@/lib/ban";
 import { allowCatalogRequest } from "@/lib/rate-limit";
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
@@ -8,6 +9,8 @@ import { safeProviderUrl } from "@/lib/provider-url";
 export async function GET(request: NextRequest) {
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session?.user) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  const banned = await rejectIfBanned(session.user.id, "any");
+  if (banned) return banned;
   if (!await allowCatalogRequest(session.user.id)) return Response.json({ error: "Too many requests" }, { status: 429, headers: { "Retry-After": "60" } });
   const id = request.nextUrl.searchParams.get("id") || "";
   const language = request.nextUrl.searchParams.get("language") || "tr-TR";
