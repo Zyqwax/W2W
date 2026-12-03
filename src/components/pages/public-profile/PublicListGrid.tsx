@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Copy, Film, ImageOff } from "lucide-react";
+import { Copy, Film, ImageOff, Star } from "lucide-react";
 import Skeleton from "@/components/ui/Skeleton";
 import HorizontalMovieRail from "@/components/HorizontalMovieRail";
 
@@ -17,7 +17,7 @@ export function PublicMovieCard({ movie, ownerWatchedLabel, viewerWatchedLabel, 
   return (
     <Link
       href={`/movie/${movie.id}`}
-      className="group relative block aspect-[2/3] w-28 shrink-0 overflow-hidden rounded-[var(--radius-md)] bg-surface-2 text-text transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:w-36"
+      className="group relative block aspect-[2/3] w-28 shrink-0 overflow-hidden rounded-xl border border-border bg-surface-2 text-text transition-colors duration-150 hover:border-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:w-36"
     >
       {poster ? (
         <Image
@@ -27,26 +27,27 @@ export function PublicMovieCard({ movie, ownerWatchedLabel, viewerWatchedLabel, 
           sizes="(max-width: 768px) 112px, 144px"
           loading="lazy"
           unoptimized
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
+          className="object-cover"
         />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center text-muted">
-          <ImageOff size={24} aria-hidden="true" />
+          <ImageOff size={20} strokeWidth={1.5} aria-hidden="true" />
         </div>
       )}
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-bg via-bg/70 to-transparent p-3 pt-10">
-        <p className="truncate text-xs font-semibold text-text">{movie.title || "Film"}</p>
+        <p className="truncate text-xs font-medium text-text">{movie.title || "Film"}</p>
       </div>
       {(movie.ownerWatched || movie.viewerWatched || movie.inViewerList) && (
         <div className="absolute left-2 top-2 flex max-w-[calc(100%-1rem)] flex-col items-start gap-1">
-          {movie.ownerWatched && <span className="rounded-full bg-accent-alt px-2 py-1 text-[10px] font-semibold text-bg">{ownerWatchedLabel}</span>}
-          {movie.viewerWatched && <span className="rounded-full bg-success px-2 py-1 text-[10px] font-semibold text-bg">{viewerWatchedLabel}</span>}
-          {movie.inViewerList && <span className="rounded-full bg-accent px-2 py-1 text-[10px] font-semibold text-white">{viewerListLabel}</span>}
+          {movie.ownerWatched && <span className="rounded-md bg-accent-alt px-2 py-0.5 text-xs font-medium text-bg">{ownerWatchedLabel}</span>}
+          {movie.viewerWatched && <span className="rounded-md bg-success px-2 py-0.5 text-xs font-medium text-bg">{viewerWatchedLabel}</span>}
+          {movie.inViewerList && <span className="rounded-md bg-accent px-2 py-0.5 text-xs font-medium text-bg">{viewerListLabel}</span>}
         </div>
       )}
       {rating > 0 && (
-        <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/90 px-2 py-1 text-[10px] font-bold text-white shadow-md ring-1 ring-white/20 backdrop-blur-sm">
-          <span className="text-amber-400">★</span> {Number(rating).toFixed(1)}
+        <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-md bg-bg/85 px-1.5 py-0.5 font-mono text-xs tabular-nums text-text">
+          <Star size={11} strokeWidth={1.5} className="fill-amber-400 text-amber-400" aria-hidden="true" />
+          {Number(rating).toFixed(1)}
         </span>
       )}
     </Link>
@@ -110,10 +111,10 @@ export default function PublicListGrid({
                 href={`/u/${targetUid}/lists/${list.id}`}
                 className="group min-w-0 rounded-[var(--radius-sm)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
-                <h2 id={`public-list-${list.id}`} className="truncate font-syne text-xl font-bold text-text">
+                <h2 id={`public-list-${list.id}`} className="truncate font-syne text-xl font-medium text-text">
                   {title}
                 </h2>
-                <p className="mt-1 text-sm text-muted">
+                <p className="mt-1 font-mono text-xs tabular-nums text-muted">
                   {hasLoaded ? `${movies.length} ${t("common.film")}` : t("common.loading")}
                 </p>
               </Link>

@@ -233,10 +233,10 @@ export default function MovieDetailPage({ params }: { params: Promise<{ id: stri
   if (loadError || !movie) {
     return (
       <main className="mx-auto flex min-h-[60vh] max-w-3xl flex-col items-center justify-center px-5 text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">W2W</p>
-        <h1 className="mt-3 font-syne text-2xl font-bold text-text">{loadError ? (language === "tr" ? "Film bilgisi yüklenemedi" : "Movie details could not be loaded") : t("movie.notFound")}</h1>
-        <p className="mt-2 max-w-md text-sm leading-6 text-muted">{language === "tr" ? "Bağlantını kontrol edip tekrar deneyebilir veya önceki sayfaya dönebilirsin." : "Check your connection and try again, or return to the previous page."}</p>
-        <button type="button" onClick={() => router.back()} className="mt-5 min-h-11 rounded-xl border border-border px-4 text-sm font-semibold text-text transition hover:border-accent/50">{t("common.back")}</button>
+        <p className="text-xs font-medium text-accent">W2W</p>
+        <h1 className="mt-3 font-syne text-2xl font-medium text-text">{loadError ? (language === "tr" ? "Film bilgisi yüklenemedi" : "Movie details could not be loaded") : t("movie.notFound")}</h1>
+        <p className="mt-2 max-w-md text-sm leading-6 text-muted">{language === "tr" ? "Bağlantını kontrol edip tekrar deneyebilir veya önceki sayfaya dönebilirsin" : "Check your connection and try again, or return to the previous page"}</p>
+        <button type="button" onClick={() => router.back()} className="mt-5 min-h-10 rounded-[10px] border border-border px-4 text-sm font-medium text-text transition-colors duration-150 hover:border-accent/50">{t("common.back")}</button>
       </main>
     );
   }
@@ -289,14 +289,14 @@ export default function MovieDetailPage({ params }: { params: Promise<{ id: stri
           </aside>
 
           <div className="order-2 min-w-0 space-y-4">
-            <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-7" aria-labelledby="movie-overview-heading">
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-accent">{language === "tr" ? "Hikâye" : "The story"}</p>
-              <h2 id="movie-overview-heading" className="font-syne text-xl font-bold text-text">{t("movie.overview")}</h2>
+            <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6" aria-labelledby="movie-overview-heading">
+              <p className="mb-1.5 text-xs font-medium text-accent">{language === "tr" ? "Hikâye" : "The story"}</p>
+              <h2 id="movie-overview-heading" className="font-syne text-xl font-medium text-text">{t("movie.overview")}</h2>
               <p className="mt-3 max-w-4xl text-sm leading-7 text-muted sm:text-base">{movie.overview || t("movie.missingOverview")}</p>
             </section>
 
-            {movie.cast?.length > 0 && <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-7"><CastRow cast={movie.cast} t={t} /></section>}
-            {movie.trailer && <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-7"><TrailerButton trailer={movie.trailer} t={t} /></section>}
+            {movie.cast?.length > 0 && <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6"><CastRow cast={movie.cast} t={t} /></section>}
+            {movie.trailer && <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6"><TrailerButton trailer={movie.trailer} t={t} /></section>}
           </div>
         </div>
       </main>

@@ -11,7 +11,7 @@ export default function SeriesHero({
   tr: boolean;
 }) {
   return (
-    <header className="relative isolate overflow-hidden rounded-3xl border border-border bg-surface">
+    <header className="relative isolate overflow-hidden rounded-2xl border border-border bg-surface">
       {show.backdrop_path && (
         <Image
           src={`https://image.tmdb.org/t/p/w1280${show.backdrop_path}`}
@@ -19,7 +19,7 @@ export default function SeriesHero({
           fill
           sizes="100vw"
           unoptimized
-          priority
+          preload
           className="-z-10 object-cover opacity-30"
         />
       )}
@@ -27,14 +27,14 @@ export default function SeriesHero({
       <div className="p-5 sm:p-8">
         <Link
           href="/tv"
-          className="mb-12 inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-text"
+          className="mb-10 inline-flex min-h-10 items-center gap-2 text-sm text-muted transition-colors duration-150 hover:text-text"
         >
-          <ArrowLeft size={18} />
+          <ArrowLeft size={16} strokeWidth={1.5} />
           {tr ? "Dizilerim" : "My series"}
         </Link>
         <div className="flex items-end gap-5 sm:gap-8">
           {show.poster_path && (
-            <div className="relative hidden aspect-[2/3] w-40 shrink-0 overflow-hidden rounded-2xl border border-white/10 shadow-2xl sm:block">
+            <div className="relative hidden aspect-[2/3] w-40 shrink-0 overflow-hidden rounded-xl border border-white/10 sm:block">
               <Image
                 src={`https://image.tmdb.org/t/p/w342${show.poster_path}`}
                 alt={show.name}
@@ -46,10 +46,10 @@ export default function SeriesHero({
             </div>
           )}
           <div className="min-w-0">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[.2em] text-accent">
+            <p className="mb-2 text-xs font-medium text-accent">
               {tr ? "Dizi arşivi" : "Series archive"}
             </p>
-            <h1 className="text-3xl font-extrabold leading-tight text-text sm:text-5xl">
+            <h1 className="text-3xl font-medium leading-tight text-text sm:text-5xl">
               {show.name}
             </h1>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -61,7 +61,7 @@ export default function SeriesHero({
               </Badge>
               {show.vote_average > 0 && (
                 <Badge tone="warning">
-                  TMDB ★ {show.vote_average.toFixed(1)}
+                  TMDB {show.vote_average.toFixed(1)}
                 </Badge>
               )}
             </div>

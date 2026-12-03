@@ -96,29 +96,28 @@ export default function TvPage() {
     </div>
   );
   return (
-    <main className="mx-auto max-w-[1320px] space-y-9 px-4 py-6 sm:px-7 lg:px-10 lg:py-9">
-      <header className="archive-hero-background rounded-3xl border border-border p-6 sm:p-9">
-        <p className="mb-3 text-xs font-bold uppercase tracking-[.2em] text-accent">
-          W2W ·{" "}
+    <main className="mx-auto max-w-[1320px] space-y-8 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <header className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
+        <p className="mb-2 text-xs font-medium text-accent">
           {tr
             ? "Bölüm bölüm, senin ritminde"
             : "Episode by episode, at your pace"}
         </p>
-        <h1 className="text-4xl font-extrabold sm:text-5xl">
+        <h1 className="text-3xl font-medium tracking-tight sm:text-5xl">
           {tr ? "Dizi dünyan" : "Your series world"}
         </h1>
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
           {tr
-            ? "Kaldığın yerden devam et, yeni hikâyeler keşfet ve izlediğin bölümleri takip et."
-            : "Pick up where you left off, discover new stories and track every episode."}
+            ? "Kaldığın yerden devam et, yeni hikâyeler keşfet ve izlediğin bölümleri takip et"
+            : "Pick up where you left off, discover new stories and track every episode"}
         </p>
         <form
           onSubmit={search}
           role="search"
-          className="mt-7 flex max-w-2xl gap-2"
+          className="mt-6 flex max-w-2xl gap-2"
         >
-          <label className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-border bg-bg/70 px-4">
-            <Search size={19} className="shrink-0 text-muted" />
+          <label className="flex min-w-0 flex-1 items-center gap-3 rounded-[10px] border border-border bg-bg px-3.5">
+            <Search size={16} strokeWidth={1.5} className="shrink-0 text-muted" />
             <input
               aria-label={tr ? "Dizi ara" : "Search series"}
               type="search"
@@ -127,10 +126,10 @@ export default function TvPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder={
                 tr
-                  ? "Bir sonraki favori dizini bul…"
-                  : "Find your next favourite series…"
+                  ? "Dizi ara"
+                  : "Search series"
               }
-              className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none"
+              className="h-11 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-faint"
             />
           </label>
           <Button type="submit" loading={searching}>
@@ -146,7 +145,7 @@ export default function TvPage() {
       {results !== null && (
         <section>
           <div className="mb-5 flex items-center justify-between">
-            <h2 className="text-xl font-bold">
+            <h2 className="text-xl font-medium">
               {tr ? "Arama sonuçları" : "Search results"}
             </h2>
             <Button
@@ -169,7 +168,7 @@ export default function TvPage() {
                 : "No series found. Try another name."}
             </p>
           ) : (
-            <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 xl:grid-cols-5">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 xl:grid-cols-5">
               {results.map((show) => (
                 <SeriesCard key={show.id} show={show} tr={tr} />
               ))}
@@ -179,8 +178,8 @@ export default function TvPage() {
       )}
       {!pending && watching.length > 0 && (
         <section>
-          <h2 className="mb-5 flex items-center gap-2 text-xl font-bold">
-            <Play size={20} className="text-accent" />
+          <h2 className="mb-5 flex items-center gap-2 text-xl font-medium">
+            <Play size={16} strokeWidth={1.5} className="text-muted" />
             {tr ? "İzlemeye devam et" : "Continue watching"}
           </h2>
           <div className="flex gap-4 overflow-x-auto pb-3">
@@ -196,11 +195,11 @@ export default function TvPage() {
       )}
       <section>
         <div className="mb-5 flex items-center gap-2">
-          <Tv size={21} className="text-accent" />
-          <h2 className="text-2xl font-bold">
+          <Tv size={16} strokeWidth={1.5} className="text-muted" />
+          <h2 className="text-2xl font-medium">
             {tr ? "Kütüphanem" : "My library"}
           </h2>
-          <span className="text-sm text-muted">{library.length}</span>
+          <span className="font-mono text-xs tabular-nums text-faint">{library.length}</span>
         </div>
         <div className="mb-6 flex gap-2 overflow-x-auto pb-2">
           {["all", ...tvStatuses].map((s) => (
@@ -208,7 +207,7 @@ export default function TvPage() {
               key={s}
               aria-pressed={s === filter}
               onClick={() => setFilter(s)}
-              className={`min-h-11 shrink-0 rounded-full border px-4 text-sm transition ${s === filter ? "border-accent bg-accent text-bg" : "border-border text-muted hover:text-text"}`}
+              className={`min-h-10 shrink-0 rounded-[10px] border px-4 text-sm font-medium transition-colors duration-150 ${s === filter ? "border-accent bg-accent text-bg" : "border-border text-muted hover:text-text"}`}
             >
               {s === "all" ? (tr ? "Tümü" : "All") : statusLabel(s, tr)}
             </button>
@@ -233,9 +232,9 @@ export default function TvPage() {
         ) : visible.length ? (
           grid(visible)
         ) : (
-          <div className="rounded-3xl border border-dashed border-border p-12 text-center">
-            <Tv size={36} className="mx-auto mb-4 text-accent" />
-            <h3 className="text-xl font-bold">
+          <div className="rounded-2xl border border-dashed border-border p-12 text-center">
+            <Tv size={24} strokeWidth={1.5} className="mx-auto mb-4 text-muted" />
+            <h3 className="text-xl font-medium">
               {tr ? "Yeni bir hikâyeye yer var" : "Room for a new story"}
             </h3>
             <p className="mt-2 text-sm text-muted">

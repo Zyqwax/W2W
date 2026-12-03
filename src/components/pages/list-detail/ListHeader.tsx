@@ -1,7 +1,7 @@
 "use client";
 
 import dayjs from "dayjs";
-import { Globe2, Lock, Share2 } from "lucide-react";
+import { ArrowLeft, Globe2, Lock, Share2 } from "lucide-react";
 import Link from "next/link";
 import { getLanguageConfig } from "@/lib/i18n";
 
@@ -40,37 +40,32 @@ export default function ListHeader({ list, count, language, t }) {
     <header className="mb-6">
       <Link
         href="/lists"
-        className="mb-6 inline-flex min-h-11 items-center gap-1.5 text-sm text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="mb-6 inline-flex min-h-10 items-center gap-1.5 text-sm text-muted transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
-        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
-          <path
-            d="M8.84182 3.13514C9.04327 3.32401 9.05348 3.64042 8.86462 3.84188L5.43521 7.49991L8.86462 11.1579C9.05348 11.3594 9.04327 11.6758 8.84182 11.8647C8.64036 12.0535 8.32394 12.0433 8.13508 11.8419L4.38508 7.84188C4.20477 7.64955 4.20477 7.35027 4.38508 7.15794L8.13508 3.15794C8.32394 2.95648 8.64036 2.94628 8.84182 3.13514Z"
-            fill="currentColor"
-            fillRule="evenodd"
-            clipRule="evenodd"
-          />
-        </svg>
+        <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
         {t("common.back")}
       </Link>
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <p className="mb-1.5 text-xs font-medium uppercase tracking-widest text-accent">{t("lists.title")}</p>
-          <h1 className="truncate font-syne text-2xl font-bold text-text md:text-3xl">{title}</h1>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-2 px-3 py-1 text-xs text-text">
-              <strong>{count}</strong>
-              <span className="text-muted">{language === "tr" ? "içerik" : "items"}</span>
+          <p className="mb-1.5 text-xs font-medium text-accent">{t("lists.title")}</p>
+          <h1 className="truncate font-syne text-2xl font-medium text-text md:text-3xl">{title}</h1>
+          <div className="mt-3 flex flex-wrap items-center gap-3 font-mono text-xs tabular-nums text-muted">
+            <span>
+              <strong className="font-medium text-text">{count}</strong>{" "}
+              {language === "tr" ? "içerik" : "items"}
             </span>
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs ${
-                isPrivate ? "border-border bg-surface-2 text-muted" : "border-accent/25 bg-accent/10 text-accent"
-              }`}
-            >
-              <VisibilityIcon size={12} aria-hidden="true" />
+            <span className="text-border">·</span>
+            <span className={`inline-flex items-center gap-1.5 font-inter ${isPrivate ? "text-muted" : "text-accent"}`}>
+              <VisibilityIcon size={14} strokeWidth={1.5} aria-hidden="true" />
               {isPrivate ? t("lists.private") : t("lists.public")}
             </span>
-            {date && <span className="text-xs text-muted">{date}</span>}
+            {date && (
+              <>
+                <span className="text-border">·</span>
+                <span>{date}</span>
+              </>
+            )}
           </div>
         </div>
 
@@ -79,9 +74,9 @@ export default function ListHeader({ list, count, language, t }) {
             type="button"
             onClick={handleShare}
             aria-label={t("profile.share")}
-            className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] border border-border text-muted transition-colors hover:border-accent/40 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-border text-muted transition-colors duration-150 hover:border-accent/40 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <Share2 size={15} aria-hidden="true" />
+            <Share2 size={16} strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
       </div>

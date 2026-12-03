@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Check, Film, Search, X } from "lucide-react";
+import { Check, Film, Search, Star, X } from "lucide-react";
 
 const posterPath = (movie) => movie?.posterPath || movie?.poster_path;
 
@@ -124,7 +124,7 @@ export default function ListMovieGrid({
                 <div key={movie.id} className="group relative flex flex-col min-w-0">
                   <Link
                     href={`/movie/${movie.id}`}
-                    className="relative block aspect-[2/3] w-full overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface-2 transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:border-accent/40 hover:shadow-xl hover:shadow-black/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className="relative block aspect-[2/3] w-full overflow-hidden rounded-xl border border-border bg-surface-2 transition-colors duration-150 hover:border-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     {path ? (
                       <Image
@@ -133,39 +133,36 @@ export default function ListMovieGrid({
                         fill
                         sizes="(max-width: 640px) 45vw, (max-width: 768px) 30vw, (max-width: 1024px) 22vw, 180px"
                         loading="lazy"
-                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        className="object-cover"
                         unoptimized
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-muted">
-                        <Film size={28} aria-hidden="true" />
+                        <Film size={20} strokeWidth={1.5} aria-hidden="true" />
                       </div>
                     )}
-
-                    {/* Gradient overlay */}
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg/95 via-transparent to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
 
                     {/* Status badges */}
                     <div className="absolute left-2 top-2 z-10 flex flex-col gap-1 items-start">
                       {movie.isWatched && !movie.ownerWatched && !movie.viewerWatched && !movie.inViewerList && (
-                        <span className="flex items-center gap-1 rounded-full bg-success px-2 py-0.5 text-[10px] font-semibold text-bg shadow-md">
-                          <Check size={11} aria-hidden="true" />
+                        <span className="flex items-center gap-1 rounded-md bg-success px-2 py-0.5 text-xs font-medium text-bg">
+                          <Check size={12} strokeWidth={1.5} aria-hidden="true" />
                           <span>{watchedLabel}</span>
                         </span>
                       )}
                       {movie.ownerWatched && ownerWatchedLabel && (
-                        <span className="rounded-full bg-accent-alt px-2 py-0.5 text-[10px] font-semibold text-bg shadow-md">
+                        <span className="rounded-md bg-accent-alt px-2 py-0.5 text-xs font-medium text-bg">
                           {ownerWatchedLabel}
                         </span>
                       )}
                       {movie.viewerWatched && viewerWatchedLabel && (
-                        <span className="flex items-center gap-1 rounded-full bg-success px-2 py-0.5 text-[10px] font-semibold text-bg shadow-md">
-                          <Check size={11} aria-hidden="true" />
+                        <span className="flex items-center gap-1 rounded-md bg-success px-2 py-0.5 text-xs font-medium text-bg">
+                          <Check size={12} strokeWidth={1.5} aria-hidden="true" />
                           <span>{viewerWatchedLabel}</span>
                         </span>
                       )}
                       {movie.inViewerList && viewerListLabel && (
-                        <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold text-bg shadow-md">
+                        <span className="rounded-md bg-accent px-2 py-0.5 text-xs font-medium text-bg">
                           {viewerListLabel}
                         </span>
                       )}
@@ -173,14 +170,15 @@ export default function ListMovieGrid({
 
                     {/* Rating badge */}
                     {rating > 0 && (
-                      <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/90 px-2 py-0.5 text-[10px] font-bold text-white shadow-md ring-1 ring-white/20 backdrop-blur-sm">
-                        <span className="text-amber-400">★</span> {Number(rating).toFixed(1)}
+                      <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-md bg-bg/85 px-1.5 py-0.5 font-mono text-xs font-normal tabular-nums text-text">
+                        <Star size={11} strokeWidth={1.5} className="fill-amber-400 text-amber-400" aria-hidden="true" />
+                        {Number(rating).toFixed(1)}
                       </span>
                     )}
 
                     {/* Watched date for watched list */}
                     {isWatchedList && (movie.watchedAt || movie.watchDate) && (
-                      <span className="absolute bottom-2 left-2 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
+                      <span className="absolute bottom-2 left-2 rounded-md bg-bg/85 px-1.5 py-0.5 font-mono text-xs font-normal tabular-nums text-text">
                         {watchedDate(movie.watchedAt || movie.watchDate, language)}
                       </span>
                     )}
@@ -192,9 +190,9 @@ export default function ListMovieGrid({
                       type="button"
                       onClick={() => onRemove(movie)}
                       aria-label={t("movie.removeRecord")}
-                      className="absolute right-2 top-2 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-bg/80 text-muted opacity-0 shadow-md backdrop-blur-xs transition-all hover:bg-danger hover:text-bg group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+                      className="absolute right-2 top-2 z-20 flex h-8 w-8 items-center justify-center rounded-[10px] border border-border bg-surface/90 text-muted opacity-0 transition-[opacity,background-color,color] duration-150 hover:bg-danger hover:text-bg group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
                     >
-                      <X size={14} aria-hidden="true" />
+                      <X size={14} strokeWidth={1.5} aria-hidden="true" />
                     </button>
                   )}
 
@@ -202,12 +200,12 @@ export default function ListMovieGrid({
                   <div className="mt-2 min-w-0">
                     <Link
                       href={`/movie/${movie.id}`}
-                      className="block truncate text-sm font-semibold text-text hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      className="block truncate text-sm font-medium text-text hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       {title}
                     </Link>
                     {releaseYear && (
-                      <p className="mt-0.5 text-xs text-muted">{releaseYear}</p>
+                      <p className="mt-0.5 font-mono text-xs tabular-nums text-muted">{releaseYear}</p>
                     )}
                   </div>
                 </div>

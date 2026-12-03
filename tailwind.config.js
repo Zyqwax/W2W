@@ -3,8 +3,9 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        syne: ["Syne", "sans-serif"],
-        inter: ["Inter", "sans-serif"],
+        syne: ["var(--font-syne-family)", "Georgia", "serif"],
+        inter: ["var(--font-inter-family)", "sans-serif"],
+        mono: ["var(--font-mono-family)", "ui-monospace", "monospace"],
       },
       colors: {
         bg: "var(--color-bg)",

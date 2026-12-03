@@ -286,7 +286,7 @@ export default function TvDetail() {
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
           <section className="rounded-2xl border border-border bg-surface p-5">
-            <h2 className="mb-4 text-lg font-bold">
+            <h2 className="mb-4 text-lg font-medium">
               {tr ? "Kütüphanem" : "My library"}
             </h2>
             <label
@@ -316,7 +316,7 @@ export default function TvDetail() {
                   },
                 );
               }}
-              className="min-h-12 w-full rounded-xl border border-border bg-surface-2 px-3 text-sm"
+              className="min-h-11 w-full rounded-[10px] border border-border bg-surface-2 px-3 text-sm"
             >
               <option value="" disabled>
                 {tr ? "Takibe ekle" : "Add to library"}
@@ -334,7 +334,7 @@ export default function TvDetail() {
                 disabled={busy}
                 onClick={() => setConfirmRemove(true)}
               >
-                <Trash2 size={15} />
+                <Trash2 size={16} strokeWidth={1.5} />
                 {tr ? "Takipten çıkar" : "Remove from library"}
               </Button>
             )}
@@ -342,10 +342,10 @@ export default function TvDetail() {
 
           <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-xl font-bold">
+              <h2 className="text-xl font-medium">
                 {tr ? "İzleme ilerlemen" : "Your progress"}
               </h2>
-              <span className="text-xs text-muted">
+              <span className="font-mono text-xs tabular-nums text-muted">
                 {marks.length} {tr ? "bölüm işaretlendi" : "episodes marked"}
               </span>
             </div>
@@ -372,18 +372,20 @@ export default function TvDetail() {
               </div>
             )}
             {state && progress?.next && (
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-accent/10 p-4">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface-2 p-4">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-accent">
+                  <p className="text-xs font-medium text-accent">
                     {tr ? "Sıradaki bölüm" : "Up next"}
                   </p>
-                  <p className="mt-1 text-sm font-semibold">
-                    S{progress.next.season_number} ·{" "}
-                    {progress.next.episode_number}. {progress.next.name}
+                  <p className="mt-1 text-sm font-medium">
+                    <span className="font-mono tabular-nums text-muted">
+                      S{progress.next.season_number} · E{progress.next.episode_number}
+                    </span>{" "}
+                    {progress.next.name}
                   </p>
                 </div>
                 <Button loading={busy} onClick={() => toggle(progress.next)}>
-                  <Play size={15} />
+                  <Play size={16} strokeWidth={1.5} />
                   {tr ? "İzlendi işaretle" : "Mark watched"}
                 </Button>
               </div>
@@ -397,7 +399,7 @@ export default function TvDetail() {
             )}
           </section>
           <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
-            <h2 className="mb-3 text-xl font-bold">
+            <h2 className="mb-3 text-xl font-medium">
               {tr ? "Hikâye" : "Overview"}
             </h2>
             <p className="text-sm leading-7 text-muted">
@@ -409,9 +411,9 @@ export default function TvDetail() {
                 href={`https://www.youtube.com/watch?v=${trailer.key}`}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent"
+                className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-accent"
               >
-                <Play size={16} />
+                <Play size={16} strokeWidth={1.5} />
                 {tr ? "Fragmanı izle" : "Watch trailer"}
               </a>
             )}
@@ -425,7 +427,7 @@ export default function TvDetail() {
             />
           )}
           <section>
-            <h2 className="mb-4 text-2xl font-bold">
+            <h2 className="mb-4 text-2xl font-medium">
               {tr ? "Sezonlar ve bölümler" : "Seasons & episodes"}
             </h2>
             <div className="space-y-3">
@@ -466,8 +468,8 @@ export default function TvDetail() {
           </div>
 
           <section className="rounded-2xl border border-border bg-surface p-5">
-            <h2 className="mb-4 flex items-center gap-2 text-lg font-bold">
-              <ListPlus size={18} className="text-accent" />
+            <h2 className="mb-4 flex items-center gap-2 text-lg font-medium">
+              <ListPlus size={16} strokeWidth={1.5} className="text-muted" />
               {tr ? "Özel listeler" : "Custom lists"}
             </h2>
             {lists.length ? (

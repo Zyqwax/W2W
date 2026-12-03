@@ -43,7 +43,7 @@ export default function Button({
       aria-busy={loading || undefined}
       className={twMerge(
         clsx(
-          "inline-flex items-center justify-center gap-2 rounded-[var(--radius-md)] font-inter font-semibold transition-[background-color,border-color,color,filter] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:cursor-not-allowed disabled:opacity-50",
+          "inline-flex items-center justify-center gap-2 rounded-[10px] font-inter font-medium transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:cursor-not-allowed disabled:opacity-50",
           variants[variant] || variants.primary,
           sizes[size] || sizes.md,
           className,

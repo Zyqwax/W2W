@@ -1,17 +1,25 @@
 import "./globals.css";
-import { Inter, Syne } from "next/font/google";
+import { Instrument_Sans, JetBrains_Mono, Newsreader } from "next/font/google";
 
-const inter = Inter({
+const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   display: "swap",
   variable: "--font-inter-family",
 });
 
-const syne = Syne({
+const newsreader = Newsreader({
   subsets: ["latin"],
-  weight: ["700", "800"],
+  weight: ["400", "500"],
   display: "swap",
   variable: "--font-syne-family",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+  variable: "--font-mono-family",
 });
 
 import type { Metadata, Viewport } from "next";
@@ -106,7 +114,7 @@ import { NavigationProvider } from "@/context/NavigationContext";
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="tr" className={`h-full antialiased ${inter.variable} ${syne.variable}`} suppressHydrationWarning>
+    <html lang="tr" className={`h-full antialiased ${instrumentSans.variable} ${newsreader.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
       <body className="min-h-screen flex flex-col bg-[--color-bg] text-[--color-text] font-inter antialiased">
         <ServiceWorkerRegister />
         <AuthProvider>

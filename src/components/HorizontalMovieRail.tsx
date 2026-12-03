@@ -76,9 +76,9 @@ export default function HorizontalMovieRail({ children, className = "" }) {
           type="button"
           aria-label="Sola kaydır"
           onClick={() => scrollByPage(-1)}
-          className="absolute left-1 top-1/2 z-10 hidden min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface/95 text-text shadow-lg shadow-bg/30 backdrop-blur-sm transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:flex"
+          className="absolute left-1 top-1/2 z-10 hidden min-h-10 min-w-10 -translate-y-1/2 items-center justify-center rounded-[10px] border border-border bg-surface text-text transition-colors duration-150 hover:border-accent/50 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:flex"
         >
-          <ChevronLeft size={20} aria-hidden="true" />
+          <ChevronLeft size={18} strokeWidth={1.5} aria-hidden="true" />
         </button>
       )}
       {canScrollRight && (
@@ -86,9 +86,9 @@ export default function HorizontalMovieRail({ children, className = "" }) {
           type="button"
           aria-label="Sağa kaydır"
           onClick={() => scrollByPage(1)}
-          className="absolute right-1 top-1/2 z-10 hidden min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface/95 text-text shadow-lg shadow-bg/30 backdrop-blur-sm transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:flex"
+          className="absolute right-1 top-1/2 z-10 hidden min-h-10 min-w-10 -translate-y-1/2 items-center justify-center rounded-[10px] border border-border bg-surface text-text transition-colors duration-150 hover:border-accent/50 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:flex"
         >
-          <ChevronRight size={20} aria-hidden="true" />
+          <ChevronRight size={18} strokeWidth={1.5} aria-hidden="true" />
         </button>
       )}
     </div>

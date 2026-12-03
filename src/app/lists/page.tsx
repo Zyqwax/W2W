@@ -167,11 +167,11 @@ export default function ListsPage() {
   if (authLoading || !user) return <PageLoading />;
 
   return (
-    <div className="mx-auto max-w-[1320px] px-4 py-7 sm:px-7 lg:px-10 lg:py-10">
+    <div className="mx-auto max-w-[1320px] px-4 py-8 sm:px-6 lg:px-8 lg:py-8">
       <header className="mb-8">
-        <p className="text-sm font-semibold text-accent">{t("lists.eyebrow")}</p><h1 className="mt-1 text-3xl font-extrabold tracking-tight text-text md:text-4xl">{t("lists.title")}</h1><p className="mt-2 text-sm text-muted">{language === "en" ? "Your saved films, organized your way." : "Kaydettiğin filmler, kendi düzenin."}</p>
+        <p className="text-xs font-medium text-accent">{t("lists.eyebrow")}</p><h1 className="mt-1.5 text-3xl font-medium tracking-tight text-text md:text-4xl">{t("lists.title")}</h1><p className="mt-2 text-sm text-muted">{language === "en" ? "Your saved films, organized your way" : "Kaydettiğin filmler, kendi düzenin"}</p>
       </header>
-      {createError && <p role="alert" className="mb-5 rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm font-medium text-danger">{language === "en" ? "The list could not be created. Try again." : "Liste oluşturulamadı. Yeniden dene."}</p>}
+      {createError && <p role="alert" className="mb-5 rounded-[10px] border border-danger/20 bg-danger/5 px-4 py-3 text-sm font-medium text-danger">{language === "en" ? "The list could not be created" : "Liste oluşturulamadı"}</p>}
       {!listsLoaded ? <div className="space-y-10" aria-label={language === "tr" ? "Listeler yükleniyor" : "Loading lists"} aria-busy="true">{[0, 1].map((section) => <section key={section}><Skeleton className="mb-3" width="11rem" height="1.5rem" /><Skeleton className="mb-5" width="16rem" height="1rem" /><div className="grid gap-4 sm:grid-cols-2">{[0, 1].map((card) => <Skeleton key={card} className="rounded-2xl" width="100%" height="12rem" />)}</div></section>)}</div> : <ListGrid
         lists={lists}
         listMovies={Object.fromEntries(lists.map((list) => [list.id, [...(listMovies[list.id] || []), ...(tvLists[list.id] || [])]]))}

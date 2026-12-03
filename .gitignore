@@ -25,8 +25,8 @@
 *.pem
 
 # AI-generated planning notes
-/DESIGN_PLAN.md
-/PROJECT_OVERVIEW.md
+DESIGN_PLAN.md
+PROJECT_OVERVIEW.md
 
 # debug
 npm-debug.log*

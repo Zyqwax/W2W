@@ -28,7 +28,7 @@ export default function Modal({ open, onClose, title, description, children, cla
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-bg/80 p-4 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 p-4 sm:items-center"
       role="presentation"
       onMouseDown={(event) => event.target === event.currentTarget && onClose?.()}
     >
@@ -39,7 +39,7 @@ export default function Modal({ open, onClose, title, description, children, cla
         aria-describedby={description ? "modal-description" : undefined}
         className={twMerge(
           clsx(
-            "w-full max-w-lg rounded-[var(--radius-lg)] border border-border bg-surface p-5 text-text shadow-2xl shadow-black/40 motion-safe:animate-modal-in",
+            "w-full max-w-lg rounded-2xl border border-border bg-surface p-5 text-text motion-safe:animate-modal-in",
             className,
           ),
         )}
@@ -47,7 +47,7 @@ export default function Modal({ open, onClose, title, description, children, cla
         {(title || onClose) && (
           <header className="mb-4 flex items-start justify-between gap-4">
             <div>
-              {title && <h2 id="modal-title" className="font-syne text-xl font-bold">{title}</h2>}
+              {title && <h2 id="modal-title" className="font-syne text-xl font-medium">{title}</h2>}
               {description && <p id="modal-description" className="mt-1 text-sm text-muted">{description}</p>}
             </div>
             {onClose && (
@@ -55,9 +55,9 @@ export default function Modal({ open, onClose, title, description, children, cla
                 type="button"
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="grid min-h-11 min-w-11 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="grid min-h-11 min-w-11 place-items-center rounded-[10px] text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
-                <X size={18} aria-hidden="true" />
+                <X size={16} strokeWidth={1.5} aria-hidden="true" />
               </button>
             )}
           </header>

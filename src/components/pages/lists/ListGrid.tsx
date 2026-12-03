@@ -23,11 +23,11 @@ export default function ListGrid({ lists, listMovies = {}, loadedListIds = [], t
   return (
     <div className="space-y-10">
       <section aria-labelledby="default-lists-heading">
-        <header className="mb-4"><h2 id="default-lists-heading" className="text-lg font-extrabold text-text">{t("lists.defaults")}</h2><p className="mt-1 text-sm text-muted">{t("lists.defaultsDescription")}</p></header>
+        <header className="mb-4"><h2 id="default-lists-heading" className="text-lg font-medium text-text">{t("lists.defaults")}</h2><p className="mt-1 text-sm text-muted">{t("lists.defaultsDescription")}</p></header>
         <div className="grid gap-4 sm:grid-cols-2">{defaultLists.map((list) => renderCard(list))}</div>
       </section>
       <section aria-labelledby="custom-lists-heading">
-        <header className="mb-4"><h2 id="custom-lists-heading" className="text-lg font-extrabold text-text">{t("lists.custom")}</h2><p className="mt-1 text-sm text-muted">{t("lists.customDescription")}</p></header>
+        <header className="mb-4"><h2 id="custom-lists-heading" className="text-lg font-medium text-text">{t("lists.custom")}</h2><p className="mt-1 text-sm text-muted">{t("lists.customDescription")}</p></header>
         <div className="grid gap-4 sm:grid-cols-2">{customLists.map((list) => renderCard(list))}{newListButton}</div>
       </section>
     </div>

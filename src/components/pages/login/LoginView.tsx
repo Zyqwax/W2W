@@ -15,43 +15,40 @@ function GoogleMark() {
 export default function LoginView({ onLogin, t }) {
   return (
     <main className="grid min-h-dvh bg-bg lg:grid-cols-[minmax(0,1.1fr)_minmax(28rem,0.9fr)]">
-      <section className="relative hidden min-h-dvh overflow-hidden border-r border-border lg:flex" aria-hidden="true">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_22%_18%,var(--color-accent-glow),transparent_30%),radial-gradient(circle_at_78%_78%,rgb(255_101_132_/_18%),transparent_28%),linear-gradient(145deg,var(--color-surface),var(--color-bg)_68%)]" />
-        <div className="absolute -left-32 top-1/4 h-96 w-96 rounded-full bg-accent/15 blur-3xl" />
-        <div className="absolute -right-24 bottom-10 h-80 w-80 rounded-full bg-accent-alt/10 blur-3xl" />
-        <div className="relative z-10 flex w-full flex-col justify-between p-10 xl:p-16">
-          <div className="flex items-center gap-3">
-            <Image src="/icon.svg" alt="W2W Logo" width={44} height={44} className="h-11 w-11 rounded-xl" priority />
-            <span className="font-syne text-lg font-bold text-text">W2W</span>
+      <section className="relative hidden min-h-dvh overflow-hidden border-r border-border bg-surface lg:flex" aria-hidden="true">
+        <div className="relative z-10 flex w-full flex-col justify-between p-12 xl:p-16">
+          <div className="flex items-center gap-2.5">
+            <Image src="/icon.svg" alt="W2W Logo" width={36} height={36} className="h-9 w-9 rounded-md" priority />
+            <span className="font-syne text-lg font-medium text-text">W2W</span>
           </div>
           <div className="max-w-lg">
-            <Film size={42} className="mb-6 text-accent" strokeWidth={1.5} />
-            <p className="mb-4 text-sm font-semibold text-accent">Kendi film arşivin</p>
-            <h2 className="font-syne text-5xl font-bold leading-[1.05] text-text xl:text-6xl">
-              İzlediklerini hatırla, sıradakini keşfet.
+            <Film size={32} className="mb-6 text-muted" strokeWidth={1.5} />
+            <p className="mb-3 text-xs font-medium text-accent">Kişisel film arşivi</p>
+            <h2 className="font-syne text-5xl font-medium leading-[1.06] text-text xl:text-6xl">
+              İzlediklerini hatırla, sıradakini keşfet
             </h2>
           </div>
-          <p className="max-w-xs text-sm leading-6 text-muted">Filmlerini, listelerini ve izleme anılarını tek yerde tut.</p>
+          <p className="max-w-xs text-sm leading-6 text-muted">Filmlerini, listelerini ve izleme anılarını tek yerde tut</p>
         </div>
       </section>
 
       <section className="flex min-h-dvh flex-col px-5 py-6 sm:px-8 lg:px-12">
-        <div className="flex items-center gap-3 lg:hidden">
-          <Image src="/icon.svg" alt="W2W Logo" width={40} height={40} className="h-10 w-10 rounded-xl" priority />
-          <span className="font-syne text-base font-bold text-text">W2W</span>
+        <div className="flex items-center gap-2.5 lg:hidden">
+          <Image src="/icon.svg" alt="W2W Logo" width={32} height={32} className="h-8 w-8 rounded-md" priority />
+          <span className="font-syne text-base font-medium text-text">W2W</span>
         </div>
 
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-14">
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12">
           <div className="mb-8">
-            <p className="mb-3 text-sm font-semibold text-accent">Hoş geldin</p>
-            <h1 className="font-syne text-3xl font-bold leading-tight text-text sm:text-4xl">Film arşivine giriş yap.</h1>
-            <p className="mt-4 max-w-sm text-sm leading-6 text-muted">{t("auth.description")}</p>
+            <p className="mb-2 text-xs font-medium text-accent">W2W</p>
+            <h1 className="font-syne text-3xl font-medium leading-tight text-text sm:text-4xl">Film arşivine giriş yap</h1>
+            <p className="mt-3 max-w-sm text-sm leading-6 text-muted">{t("auth.description")}</p>
           </div>
 
           <button
             type="button"
             onClick={onLogin}
-            className="flex min-h-12 w-full items-center justify-center gap-3 rounded-[var(--radius-md)] bg-white px-5 text-sm font-semibold text-black transition-[background-color,transform] hover:-translate-y-px hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            className="flex min-h-12 w-full items-center justify-center gap-3 rounded-[10px] bg-text px-5 text-sm font-medium text-bg transition-colors duration-150 hover:bg-text/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
           >
             <GoogleMark />
             {t("auth.google")}

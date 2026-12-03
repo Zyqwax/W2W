@@ -252,12 +252,12 @@ export default function SearchPage() {
     wishlist: t("search.wishlist"),
   };
   return (
-    <div className="mx-auto min-h-full max-w-[1480px] bg-bg px-4 pb-10 text-text sm:px-7 lg:px-10">
+    <div className="mx-auto min-h-full max-w-[1440px] bg-bg px-4 pb-10 text-text sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[1320px]">
-        <header className="mb-7 pt-7">
-          <p className="text-sm font-semibold text-accent">{language === "en" ? "Find your next favorite" : "Sıradaki favorini bul"}</p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-text sm:text-4xl">{language === "en" ? "Explore films" : "Film keşfet"}</h1>
-          <p className="mt-2 text-sm text-muted">{language === "en" ? "Search a title or browse by mood." : "Bir film ara ya da türler arasında gezin."}</p>
+        <header className="mb-6 pt-8">
+          <p className="text-xs font-medium text-accent">{language === "en" ? "Catalog" : "Katalog"}</p>
+          <h1 className="mt-1.5 text-3xl font-medium tracking-tight text-text sm:text-4xl">{language === "en" ? "Explore films" : "Film keşfet"}</h1>
+          <p className="mt-2 text-sm text-muted">{language === "en" ? "Search a title or browse by mood" : "Bir film ara ya da türler arasında gezin"}</p>
         </header>
         <SearchBar
           queryInput={queryInput}
@@ -271,24 +271,24 @@ export default function SearchPage() {
           onSearch={handleSearch}
         />
         {!queryInput.trim() && <section className="mb-8" aria-label={language === "en" ? "Browse genres" : "Türe göre keşfet"}>
-          <h2 className="mb-3 text-sm font-bold text-text">{language === "en" ? "Browse by genre" : "Türe göre keşfet"}</h2>
+          <h2 className="mb-3 font-inter text-sm font-medium text-text">{language === "en" ? "Browse by genre" : "Türe göre keşfet"}</h2>
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-2 scrollbar-hide">
-              {GENRES.map((genre) => <button key={genre.id} type="button" aria-pressed={selectedGenre === genre.id} onClick={() => { setQueryInput(""); sessionStorage.setItem("w2w_searchQuery", ""); fetchGenre(genre.id); }} className={`min-h-10 shrink-0 rounded-full border px-4 text-sm font-semibold transition ${selectedGenre === genre.id ? "border-accent bg-accent text-white" : "border-border bg-surface text-muted hover:border-accent/40 hover:text-accent"}`}>{language === "en" ? genre.en : genre.tr}</button>)}
+              {GENRES.map((genre) => <button key={genre.id} type="button" aria-pressed={selectedGenre === genre.id} onClick={() => { setQueryInput(""); sessionStorage.setItem("w2w_searchQuery", ""); fetchGenre(genre.id); }} className={`min-h-10 shrink-0 rounded-[10px] border px-4 text-sm font-medium transition-colors duration-150 ${selectedGenre === genre.id ? "border-accent bg-accent text-bg" : "border-border bg-surface text-muted hover:border-accent/40 hover:text-text"}`}>{language === "en" ? genre.en : genre.tr}</button>)}
             </div>
             <label className="sr-only" htmlFor="discover-year">{language === "en" ? "Browse by year" : "Yıla göre keşfet"}</label>
-            <select id="discover-year" value={selectedYear || ""} onChange={(event) => { setQueryInput(""); sessionStorage.setItem("w2w_searchQuery", ""); fetchYear(event.target.value); }} className="min-h-11 rounded-full border border-border bg-surface px-4 text-sm font-semibold text-text outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
+            <select id="discover-year" value={selectedYear || ""} onChange={(event) => { setQueryInput(""); sessionStorage.setItem("w2w_searchQuery", ""); fetchYear(event.target.value); }} className="min-h-10 rounded-[10px] border border-border bg-surface px-3.5 font-mono text-sm tabular-nums text-text outline-none focus:border-accent focus:ring-2 focus:ring-accent/20">
               <option value="">{language === "en" ? "Year" : "Yıl"}</option>
               {BROWSE_YEARS.map((year) => <option key={year} value={year}>{year}</option>)}
             </select>
-            {(selectedGenre || selectedYear) && <button type="button" onClick={() => { setSelectedGenre(null); setSelectedYear(null); }} className="min-h-10 px-3 text-sm font-semibold text-accent">{language === "en" ? "Clear" : "Temizle"}</button>}
+            {(selectedGenre || selectedYear) && <button type="button" onClick={() => { setSelectedGenre(null); setSelectedYear(null); }} className="min-h-10 px-3 text-sm font-medium text-accent">{language === "en" ? "Clear" : "Temizle"}</button>}
           </div>
         </section>}
         <div className="mb-4 flex items-center gap-2">
-          <h2 className="text-xl font-extrabold tracking-tight text-text">{queryInput.trim() ? labels.results : selectedGenre ? GENRES.find((genre) => genre.id === selectedGenre)?.[language === "en" ? "en" : "tr"] : selectedYear || labels.trending}</h2>
-          {!loading && displayMovies.length > 0 && <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-bold text-muted">{displayMovies.length}</span>}
+          <h2 className="text-xl font-medium tracking-tight text-text">{queryInput.trim() ? labels.results : selectedGenre ? GENRES.find((genre) => genre.id === selectedGenre)?.[language === "en" ? "en" : "tr"] : selectedYear || labels.trending}</h2>
+          {!loading && displayMovies.length > 0 && <span className="font-mono text-xs tabular-nums text-faint">{displayMovies.length}</span>}
         </div>
-        {searchError && <p role="alert" className="mb-4 rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm font-medium text-danger">{language === "en" ? "Search failed. Check your connection and try again." : "Arama yapılamadı. Bağlantını kontrol edip yeniden dene."}</p>}
+        {searchError && <p role="alert" className="mb-4 rounded-[10px] border border-danger/20 bg-danger/5 px-4 py-3 text-sm font-medium text-danger">{language === "en" ? "Search failed. Check your connection and try again." : "Arama yapılamadı. Bağlantını kontrol edip yeniden dene."}</p>}
         <SearchResultGrid
           movies={displayMovies}
           localMovies={localMovies}
@@ -306,7 +306,7 @@ export default function SearchPage() {
           savedId={quickSaved}
           onAdd={addToWatchlist}
         />
-        {(quickSaved || quickSaveError) && <p role={quickSaveError ? "alert" : "status"} className={`fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full px-5 py-3 text-sm font-semibold text-white shadow-xl lg:bottom-6 ${quickSaveError ? "bg-danger" : "bg-[#20231f]"}`}>{quickSaveError ? (language === "en" ? "Could not add this film. Try again." : "Film listeye eklenemedi. Yeniden dene.") : (language === "en" ? "Added to your watchlist" : "İzleme listene eklendi")}</p>}
+        {(quickSaved || quickSaveError) && <p role={quickSaveError ? "alert" : "status"} className={`fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-[10px] border border-border px-4 py-2.5 text-sm font-medium text-text lg:bottom-6 ${quickSaveError ? "bg-danger text-bg" : "bg-surface"}`}>{quickSaveError ? (language === "en" ? "Could not add this film" : "Film listeye eklenemedi") : (language === "en" ? "Added to your watchlist" : "İzleme listene eklendi")}</p>}
       </div>
     </div>
   );

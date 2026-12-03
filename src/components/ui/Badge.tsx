@@ -23,7 +23,7 @@ export default function Badge({ tone = "accent", className, children, ...props }
     <span
       className={twMerge(
         clsx(
-          "inline-flex min-h-6 items-center rounded-full px-2.5 py-1 font-inter text-[11px] font-semibold leading-none",
+          "inline-flex min-h-6 items-center rounded-md px-2 py-0.5 font-mono text-xs font-normal leading-none tabular-nums",
           tones[tone] || tones.accent,
           className,
         ),

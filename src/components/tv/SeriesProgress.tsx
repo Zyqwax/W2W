@@ -12,11 +12,11 @@ export default function SeriesProgress({
   return (
     <div>
       <div className="mb-2 flex justify-between text-sm">
-        <span className="text-muted">
+        <span className="font-mono text-xs tabular-nums text-muted">
           {progress.watched} / {progress.total}{" "}
           {tr ? "yayınlanmış bölüm" : "aired episodes"}
         </span>
-        <span className="font-bold text-accent">%{percent}</span>
+        <span className="font-mono text-xs font-medium tabular-nums text-accent">%{percent}</span>
       </div>
       <div
         role="progressbar"
@@ -27,7 +27,7 @@ export default function SeriesProgress({
         className="h-2 overflow-hidden rounded-full bg-surface-2"
       >
         <div
-          className="h-full rounded-full bg-accent transition-all"
+          className="h-full rounded-full bg-accent transition-[width] duration-300"
           style={{ width: `${percent}%` }}
         />
       </div>

@@ -17,19 +17,19 @@ export function ProfileLoading() {
 function FriendsSection({ friends = [], onShare, t, language }) {
   const isEnglish = language === "en";
   return (
-    <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6" aria-labelledby="friends-title">
+    <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6" aria-labelledby="friends-title">
       <div className="mb-4 flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-2">
-          <Users size={18} className="shrink-0 text-accent" aria-hidden="true" />
-          <h2 id="friends-title" className="font-syne text-xl font-bold text-text">
+          <Users size={16} strokeWidth={1.5} className="shrink-0 text-muted" aria-hidden="true" />
+          <h2 id="friends-title" className="font-syne text-xl font-medium text-text">
             {t("profile.friends")}
           </h2>
-          <span className="rounded-full bg-surface-2 px-2 py-1 text-xs font-semibold text-muted">{friends.length}</span>
+          <span className="font-mono text-xs tabular-nums text-faint">{friends.length}</span>
         </div>
         <button
           type="button"
           onClick={onShare}
-          className="min-h-11 rounded-[var(--radius-md)] px-3 text-sm font-semibold text-accent transition-colors hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="min-h-10 rounded-[10px] px-3 text-sm font-medium text-accent transition-colors duration-150 hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           {t("profile.share")}
         </button>
@@ -41,15 +41,15 @@ function FriendsSection({ friends = [], onShare, t, language }) {
             <Link
               key={friend.id}
               href={`/u/${friend.uid}`}
-              className="group flex w-16 shrink-0 flex-col items-center gap-2 rounded-[var(--radius-md)] p-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="group flex w-16 shrink-0 flex-col items-center gap-2 rounded-[10px] p-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <Avatar
                 user={friend}
                 size={56}
                 alt={friend.displayName || "Friend avatar"}
-                className="border border-border transition-transform duration-200 group-hover:scale-105"
+                className="border border-border transition-colors duration-150 group-hover:border-accent/50"
               />
-              <span className="w-full truncate text-xs font-semibold text-muted group-hover:text-text">
+              <span className="w-full truncate text-xs font-medium text-muted group-hover:text-text">
                 {friend.displayName?.split(" ")[0] || "User"}
               </span>
             </Link>
@@ -57,13 +57,13 @@ function FriendsSection({ friends = [], onShare, t, language }) {
         </HorizontalMovieRail>
       ) : (
         <div className="rounded-xl border border-dashed border-border bg-bg px-4 py-6 text-center">
-          <Users size={24} className="mx-auto mb-2 text-faint" aria-hidden="true" />
+          <Users size={20} strokeWidth={1.5} className="mx-auto mb-2 text-faint" aria-hidden="true" />
           <p className="text-sm leading-relaxed text-muted">
             {isEnglish ? "Share your profile link to connect with friends." : "Profil linkini paylaşarak arkadaş ekleyebilirsin."}{" "}
             <button
               type="button"
               onClick={onShare}
-              className="font-semibold text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               {t("profile.share")}
             </button>
@@ -114,16 +114,16 @@ export default function ProfileView({
   t,
 }) {
   return (
-    <main className="min-h-full overflow-hidden bg-bg px-4 py-7 text-text sm:px-7 lg:px-10 lg:py-10">
+    <main className="min-h-full overflow-hidden bg-bg px-4 py-8 text-text sm:px-6 lg:px-8 lg:py-8">
       <div className="mx-auto max-w-[1320px]">
-        <ProfileHeader user={user} language={language} movies={recentlyWatched} onShare={onShare} onLogout={onLogout} t={t} />
+        <ProfileHeader user={user} language={language} onShare={onShare} onLogout={onLogout} t={t} />
         <StatsRow movies={movies} watchedCount={watched.length} wishlistCount={wishlist.length} average={avgRating} t={t} />
-        <section className="mt-5 rounded-2xl border border-border bg-surface p-5">
-          <h2 className="text-xl font-bold">{language === "tr" ? "Dizi arşivi" : "Series archive"}</h2>
-          <div className="mt-3 flex flex-wrap gap-4 text-sm text-muted">
-            <Link className="hover:text-accent" href="/lists/wishlist?type=tv">{language === "tr" ? "İzlenecek" : "Watchlist"}: {series.filter((row) => row.state.status === "watchlist").length}</Link>
-            <Link className="hover:text-accent" href="/lists/watched?type=tv">{language === "tr" ? "Tamamlanan" : "Completed"}: {series.filter((row) => row.state.status === "completed").length}</Link>
-            <Link className="hover:text-accent" href="/tv">{language === "tr" ? "Tüm diziler" : "All series"}: {series.length}</Link>
+        <section className="mt-4 rounded-xl border border-border bg-surface p-5">
+          <h2 className="text-xl font-medium">{language === "tr" ? "Dizi arşivi" : "Series archive"}</h2>
+          <div className="mt-3 flex flex-wrap gap-5 font-mono text-sm tabular-nums text-muted">
+            <Link className="transition-colors duration-150 hover:text-accent" href="/lists/wishlist?type=tv">{language === "tr" ? "İzlenecek" : "Watchlist"}: <strong className="font-medium text-text">{series.filter((row) => row.state.status === "watchlist").length}</strong></Link>
+            <Link className="transition-colors duration-150 hover:text-accent" href="/lists/watched?type=tv">{language === "tr" ? "Tamamlanan" : "Completed"}: <strong className="font-medium text-text">{series.filter((row) => row.state.status === "completed").length}</strong></Link>
+            <Link className="transition-colors duration-150 hover:text-accent" href="/tv">{language === "tr" ? "Tüm diziler" : "All series"}: <strong className="font-medium text-text">{series.length}</strong></Link>
           </div>
         </section>
         <div className="mt-5 grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)] lg:items-start">
