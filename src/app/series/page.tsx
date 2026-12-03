@@ -10,7 +10,9 @@ import Button from "@/components/ui/Button";
 import Skeleton from "@/components/ui/Skeleton";
 import SeriesCard from "@/components/tv/SeriesCard";
 import {
+  sortTvLibrary,
   statusLabel,
+  tvStatusColors,
   tvStatuses,
   tvRequest,
   type TvLibraryItem,
@@ -78,9 +80,10 @@ export default function TvPage() {
     }
   }
   const watching = library.filter((x) => x.state.status === "watching");
-  const visible = library.filter(
-    (x) => filter === "all" || x.state.status === filter,
-  );
+  const visible =
+    filter === "all"
+      ? sortTvLibrary(library)
+      : library.filter((x) => x.state.status === filter);
   if (!user) return null;
   const grid = (items: TvLibraryItem[]) => (
     <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 xl:grid-cols-5">
@@ -202,16 +205,23 @@ export default function TvPage() {
           <span className="font-mono text-xs tabular-nums text-faint">{library.length}</span>
         </div>
         <div className="mb-6 flex gap-2 overflow-x-auto pb-2">
-          {["all", ...tvStatuses].map((s) => (
-            <button
-              key={s}
-              aria-pressed={s === filter}
-              onClick={() => setFilter(s)}
-              className={`min-h-10 shrink-0 rounded-[10px] border px-4 text-sm font-medium transition-colors duration-150 ${s === filter ? "border-accent bg-accent text-bg" : "border-border text-muted hover:text-text"}`}
-            >
-              {s === "all" ? (tr ? "Tümü" : "All") : statusLabel(s, tr)}
-            </button>
-          ))}
+          {(["all", ...tvStatuses] as const).map((s) => {
+            const active = s === filter;
+            const activeClass = s === "all" ? "border-text bg-text text-bg" : tvStatusColors[s].active;
+            return (
+              <button
+                key={s}
+                aria-pressed={active}
+                onClick={() => setFilter(s)}
+                className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-[10px] border px-4 text-sm font-medium transition-colors duration-150 ${active ? activeClass : "border-border text-muted hover:text-text"}`}
+              >
+                {s !== "all" && !active && (
+                  <span className={`h-2 w-2 rounded-full ${tvStatusColors[s].dot}`} aria-hidden="true" />
+                )}
+                {s === "all" ? (tr ? "Tümü" : "All") : statusLabel(s, tr)}
+              </button>
+            );
+          })}
         </div>
         {pending ? (
           <div

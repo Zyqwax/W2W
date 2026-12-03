@@ -123,7 +123,7 @@ export default function ProfileView({
           <div className="mt-3 flex flex-wrap gap-5 font-mono text-sm tabular-nums text-muted">
             <Link className="transition-colors duration-150 hover:text-accent" href="/lists/wishlist?type=tv">{language === "tr" ? "İzlenecek" : "Watchlist"}: <strong className="font-medium text-text">{series.filter((row) => row.state.status === "watchlist").length}</strong></Link>
             <Link className="transition-colors duration-150 hover:text-accent" href="/lists/watched?type=tv">{language === "tr" ? "Tamamlanan" : "Completed"}: <strong className="font-medium text-text">{series.filter((row) => row.state.status === "completed").length}</strong></Link>
-            <Link className="transition-colors duration-150 hover:text-accent" href="/tv">{language === "tr" ? "Tüm diziler" : "All series"}: <strong className="font-medium text-text">{series.length}</strong></Link>
+            <Link className="transition-colors duration-150 hover:text-accent" href="/series">{language === "tr" ? "Tüm diziler" : "All series"}: <strong className="font-medium text-text">{series.length}</strong></Link>
           </div>
         </section>
         <div className="mt-5 grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)] lg:items-start">

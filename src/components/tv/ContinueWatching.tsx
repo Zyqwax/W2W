@@ -25,7 +25,7 @@ export default function ContinueWatching({
   }, [item.series.id, language]);
   return (
     <Link
-      href={`/tv/${item.series.id}`}
+      href={`/series/${item.series.id}`}
       className="block w-80 shrink-0 rounded-2xl border border-border bg-surface p-5 transition hover:border-accent"
     >
       <div className="mb-4 flex items-center gap-3">

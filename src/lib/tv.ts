@@ -14,6 +14,42 @@ export const statusLabel = (status: string, tr: boolean) =>
     on_hold: tr ? "Beklemede" : "On hold",
     dropped: tr ? "Bırakıldı" : "Dropped",
   })[status] || status;
+export type TvStatusTone = "info" | "accent" | "success" | "orange" | "danger";
+export function statusTone(status: string): TvStatusTone {
+  switch (status) {
+    case "watchlist":
+      return "info";
+    case "completed":
+      return "success";
+    case "on_hold":
+      return "orange";
+    case "dropped":
+      return "danger";
+    default:
+      return "accent";
+  }
+}
+export const tvStatusColors: Record<TvStatus, { active: string; dot: string }> = {
+  watchlist: { active: "border-info bg-info text-bg", dot: "bg-info" },
+  watching: { active: "border-accent bg-accent text-bg", dot: "bg-accent" },
+  completed: { active: "border-success bg-success text-bg", dot: "bg-success" },
+  on_hold: { active: "border-orange bg-orange text-bg", dot: "bg-orange" },
+  dropped: { active: "border-danger bg-danger text-bg", dot: "bg-danger" },
+};
+export const tvStatusOrder: Record<TvStatus, number> = {
+  watching: 0,
+  completed: 1,
+  watchlist: 2,
+  on_hold: 3,
+  dropped: 4,
+};
+export function sortTvLibrary(items: TvLibraryItem[]): TvLibraryItem[] {
+  return [...items].sort(
+    (a, b) =>
+      (tvStatusOrder[a.state.status] ?? 99) -
+      (tvStatusOrder[b.state.status] ?? 99),
+  );
+}
 export interface TvEpisode {
   id: number;
   season_number: number;

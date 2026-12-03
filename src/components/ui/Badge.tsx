@@ -10,6 +10,8 @@ const tones = {
   success: "bg-success/15 text-success",
   warning: "bg-warning/15 text-warning",
   danger: "bg-danger/15 text-danger",
+  info: "bg-info/15 text-info",
+  orange: "bg-orange/15 text-orange",
 };
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {

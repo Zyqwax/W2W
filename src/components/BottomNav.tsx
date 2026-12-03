@@ -12,7 +12,7 @@ import Avatar from "@/components/ui/Avatar";
 
 const navItems = [
   { key: "home", href: "/", icon: Home },
-  { key: "tv", href: "/tv", icon: Tv },
+  { key: "tv", href: "/series", icon: Tv },
   { key: "discover", href: "/search", icon: Compass },
   { key: "lists", href: "/lists", icon: LayoutList },
   { key: "profile", href: "/profile", icon: User },
@@ -93,7 +93,7 @@ export default function BottomNav() {
           <Image src="/icon.svg" alt="" width={28} height={28} className="rounded-md" priority />
           <span className="font-syne text-lg font-medium text-text">W2W</span>
         </Link>
-        <div className="hidden min-w-0 flex-1 text-sm font-medium text-muted lg:block">{activePath(pathname, "/recommendations") ? (language === "tr" ? "Öneriler" : "Recommendations") : activePath(pathname, "/tv") ? (language === "tr" ? "Diziler" : "Series") : t(`nav.${navItems.find((item) => activePath(pathname, item.href))?.key || "home"}`)}</div>
+        <div className="hidden min-w-0 flex-1 text-sm font-medium text-muted lg:block">{activePath(pathname, "/recommendations") ? (language === "tr" ? "Öneriler" : "Recommendations") : activePath(pathname, "/series") ? (language === "tr" ? "Diziler" : "Series") : t(`nav.${navItems.find((item) => activePath(pathname, item.href))?.key || "home"}`)}</div>
         <form onSubmit={submitSearch} role="search" className="relative ml-auto flex h-10 w-[min(48vw,384px)] items-center gap-2 rounded-[10px] border border-border bg-surface px-3 transition-colors duration-150 focus-within:border-accent sm:w-[min(54vw,384px)] lg:ml-0 lg:px-3.5">
           <Search size={16} strokeWidth={1.5} className="shrink-0 text-muted" aria-hidden="true" />
           <input value={queryText} onChange={(event) => setQueryText(event.target.value)} type="search" placeholder={t("nav.search")} aria-label={t("nav.search")} className="h-full min-w-0 flex-1 bg-transparent text-sm text-text outline-none placeholder:text-faint" />

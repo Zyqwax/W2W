@@ -26,7 +26,7 @@ export default function SeriesHero({
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-bg via-bg/60 to-transparent" />
       <div className="p-5 sm:p-8">
         <Link
-          href="/tv"
+          href="/series"
           className="mb-10 inline-flex min-h-10 items-center gap-2 text-sm text-muted transition-colors duration-150 hover:text-text"
         >
           <ArrowLeft size={16} strokeWidth={1.5} />

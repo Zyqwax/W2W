@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ImageOff, Star, Tv } from "lucide-react";
 import Badge from "@/components/ui/Badge";
-import { statusLabel, type TvShow } from "@/lib/tv";
+import { statusLabel, statusTone, type TvShow } from "@/lib/tv";
 export default function SeriesCard({
   show,
   status,
@@ -17,7 +17,7 @@ export default function SeriesCard({
   const poster = show.poster_path || show.posterPath;
   return (
     <Link
-      href={`/tv/${show.id}`}
+      href={`/series/${show.id}`}
       className="group block min-w-0 rounded-xl focus-visible:ring-2 focus-visible:ring-accent"
     >
       <div className="relative aspect-[2/3] overflow-hidden rounded-xl border border-border bg-surface-2 transition-colors duration-150 group-hover:border-accent/40">
@@ -44,7 +44,7 @@ export default function SeriesCard({
         </span>
         <div className="absolute inset-x-2.5 bottom-2.5 flex items-center justify-between gap-2">
           {status ? (
-            <Badge tone={status === "completed" ? "success" : "accent"}>
+            <Badge tone={statusTone(status)}>
               {statusLabel(status, tr)}
             </Badge>
           ) : <span />}

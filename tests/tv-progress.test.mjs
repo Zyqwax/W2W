@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isAired, airedRegularEpisodes, progressFor } from "../src/lib/tv.ts";
+import { isAired, airedRegularEpisodes, progressFor, sortTvLibrary } from "../src/lib/tv.ts";
 const ep = (season, number, date = "2020-01-01") => ({
   season_number: season,
   episode_number: number,
@@ -67,4 +67,19 @@ test("airedRegularEpisodes excludes specials (season 0) and unaired episodes acr
       [2, 1],
     ],
   );
+});
+test("sortTvLibrary orders all series as watching, completed, watchlist, on_hold, dropped", () => {
+  const input = [
+    { series: { id: "1", name: "Dropped" }, state: { status: "dropped" } },
+    { series: { id: "2", name: "Watchlist" }, state: { status: "watchlist" } },
+    { series: { id: "3", name: "On Hold" }, state: { status: "on_hold" } },
+    { series: { id: "4", name: "Completed" }, state: { status: "completed" } },
+    { series: { id: "5", name: "Watching" }, state: { status: "watching" } },
+  ];
+  const sorted = sortTvLibrary(input);
+  assert.deepEqual(
+    sorted.map((x) => x.state.status),
+    ["watching", "completed", "watchlist", "on_hold", "dropped"],
+  );
+  assert.equal(input[0].state.status, "dropped");
 });
