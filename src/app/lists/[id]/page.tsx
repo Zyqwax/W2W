@@ -37,36 +37,26 @@ export default function ListDetailPage() {
   const [tvLoading, setTvLoading] = useState(true);
   const [tvError, setTvError] = useState(false);
   const [tvRetry, setTvRetry] = useState(0);
-  const [mediaTab, setMediaTab] = useState(() =>
-    typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).get("type") === "tv"
-      ? "tv"
-      : "movie",
-  );
+  const isDefaultList = id === "wishlist" || id === "watched";
 
   useEffect(() => {
     if (!user || typeof id !== "string") return;
+    if (id === "wishlist" || id === "watched") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setTvItems([]);
+      setTvError(false);
+      setTvLoading(false);
+      return;
+    }
     let active = true;
     // Reset the remote resource when the list identity changes.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setTvLoading(true);
     setTvError(false);
     setTvItems([]);
-    fetch(
-      id === "wishlist" || id === "watched"
-        ? "/api/tv?action=library"
-        : `/api/tv?action=list&listId=${encodeURIComponent(id)}`,
-    )
+    fetch(`/api/tv?action=list&listId=${encodeURIComponent(id)}`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((rows) => {
-        if (active)
-          setTvItems(
-            id === "wishlist"
-              ? rows.filter((row) => row.state.status === "watchlist")
-              : id === "watched"
-                ? rows.filter((row) => row.state.status === "completed")
-                : rows,
-          );
+        if (active) setTvItems(rows);
       })
       .catch(() => {
         if (active) setTvError(true);
@@ -188,7 +178,7 @@ export default function ListDetailPage() {
     [movies, watchLogs, watchedIds],
   );
 
-  const movieOnly = (id === "wishlist" || id === "watched") ? mediaTab === "movie" : tvItems.length === 0;
+  const movieOnly = isDefaultList || tvItems.length === 0;
   const effectiveSort = !movieOnly && sort.startsWith("release-") ? "default" : sort;
   const sortedMovies = useMemo(() => sortListItems(displayMovies, effectiveSort, language), [displayMovies, effectiveSort, language]);
   const sortedTvItems = useMemo(() => {
@@ -238,62 +228,27 @@ export default function ListDetailPage() {
     <div className="mx-auto max-w-[1480px] px-4 py-6 sm:px-7 lg:px-10 lg:py-9">
       <ListHeader
         list={list}
-        count={
-          id === "wishlist" || id === "watched"
-            ? mediaTab === "movie"
-              ? displayMovies.length
-              : tvItems.length
-            : displayMovies.length + tvItems.length
-        }
+        count={isDefaultList ? displayMovies.length : displayMovies.length + tvItems.length}
         language={language}
         t={t}
       />
-      {(id === "wishlist" || id === "watched") && (
-        <div
-          className="mb-5 flex gap-2"
-          role="group"
-          aria-label={language === "tr" ? "İçerik türü" : "Media type"}
-        >
-          {[
-            ["movie", language === "tr" ? "Filmler" : "Movies"],
-            ["tv", language === "tr" ? "Diziler" : "Series"],
-          ].map(([value, label]) => (
-            <button
-              key={value}
-              onClick={() => {
-                setMediaTab(value);
-                const url = new URL(window.location.href);
-                url.searchParams.set("type", value);
-                window.history.replaceState(null, "", url);
-              }}
-              aria-pressed={mediaTab === value}
-              className={`rounded-full border border-border px-4 py-2 ${mediaTab === value ? "bg-accent text-bg" : ""}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
       <ListSortSelect value={effectiveSort} onChange={setSort} language={language} movieOnly={movieOnly} />
-      {(mediaTab === "movie" || (id !== "wishlist" && id !== "watched")) &&
-        (displayMovies.length > 0 ||
-          ((id === "wishlist" || id === "watched") && mediaTab === "movie") ||
-          (!tvLoading && !tvItems.length)) && (
-          <ListMovieGrid
-            movies={sortedMovies}
-            language={language}
-            watchedLabel={t("profile.watched")}
-            t={t}
-            isWatchedList={id === "watched"}
-            groupByWatchedMonth={effectiveSort === "default"}
-          />
-        )}
-      {tvLoading && (
+      {(isDefaultList || displayMovies.length > 0 || (!tvLoading && !tvItems.length)) && (
+        <ListMovieGrid
+          movies={sortedMovies}
+          language={language}
+          watchedLabel={t("profile.watched")}
+          t={t}
+          isWatchedList={id === "watched"}
+          groupByWatchedMonth={effectiveSort === "default"}
+        />
+      )}
+      {!isDefaultList && tvLoading && (
         <p role="status" className="text-muted">
           {language === "tr" ? "Diziler yükleniyor…" : "Loading series…"}
         </p>
       )}
-      {tvError && (
+      {!isDefaultList && tvError && (
         <div role="alert" className="text-danger">
           <p>
             {language === "tr"
@@ -308,30 +263,24 @@ export default function ListDetailPage() {
           </button>
         </div>
       )}
-      {!tvLoading && !tvError && mediaTab === "tv" && tvItems.length === 0 && (
-        <p className="text-muted">
-          {language === "tr" ? "Henüz dizi yok." : "No series yet."}
-        </p>
+      {!isDefaultList && tvItems.length > 0 && (
+        <section className="mt-8">
+          <h2 className="mb-4 text-xl font-medium">
+            {language === "tr" ? "Diziler" : "Series"}
+          </h2>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            {sortedTvItems.map(({ series, state, watchedCount }) => (
+              <SeriesCard
+                key={series.id}
+                show={series}
+                status={state?.status}
+                watchedCount={watchedCount}
+                tr={language === "tr"}
+              />
+            ))}
+          </div>
+        </section>
       )}
-      {(mediaTab === "tv" || (id !== "wishlist" && id !== "watched")) &&
-        tvItems.length > 0 && (
-          <section className="mt-8">
-            <h2 className="mb-4 text-xl font-bold">
-              {language === "tr" ? "Diziler" : "Series"}
-            </h2>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-              {sortedTvItems.map(({ series, state, watchedCount }) => (
-                <SeriesCard
-                  key={series.id}
-                  show={series}
-                  status={state?.status}
-                  watchedCount={watchedCount}
-                  tr={language === "tr"}
-                />
-              ))}
-            </div>
-          </section>
-        )}
     </div>
   );
 }

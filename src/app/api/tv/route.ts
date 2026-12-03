@@ -36,15 +36,18 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const action = params.get("action");
   if (action === "library") {
+    const ownerId = params.get("ownerId") || current.user.id;
+    if (ownerId.length > 200)
+      return Response.json({ error: "Invalid user" }, { status: 400 });
     const rows = await db
       .select({ series: tvSeries, state: userTvSeries })
       .from(userTvSeries)
       .innerJoin(tvSeries, eq(tvSeries.id, userTvSeries.seriesId))
-      .where(eq(userTvSeries.userId, current.user.id));
+      .where(eq(userTvSeries.userId, ownerId));
     const marks = await db
       .select({ seriesId: userTvEpisodes.seriesId, total: count() })
       .from(userTvEpisodes)
-      .where(eq(userTvEpisodes.userId, current.user.id))
+      .where(eq(userTvEpisodes.userId, ownerId))
       .groupBy(userTvEpisodes.seriesId);
     return Response.json(
       rows.map((row) => ({

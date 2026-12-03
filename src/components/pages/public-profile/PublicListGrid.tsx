@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Copy, Film, ImageOff, Star } from "lucide-react";
+import { Bookmark, Clapperboard, Copy, Film, ImageOff, Star } from "lucide-react";
 import Skeleton from "@/components/ui/Skeleton";
 import HorizontalMovieRail from "@/components/HorizontalMovieRail";
 
@@ -54,11 +54,38 @@ export function PublicMovieCard({ movie, ownerWatchedLabel, viewerWatchedLabel, 
   );
 }
 
-function EmptyList({ t }) {
+function EmptyList({ listId, language }: { listId?: string; language: string }) {
+  const tr = language === "tr-TR" || language === "tr";
+
+  const { Icon, title, subtitle } =
+    listId === "wishlist"
+      ? {
+          Icon: Bookmark,
+          title: tr ? "İzleme listesi henüz boş" : "Watchlist is still empty",
+          subtitle: tr ? "Yakında izlenecek filmler burada birikecek." : "Films saved for later will show up here.",
+        }
+      : listId === "watched"
+        ? {
+            Icon: Clapperboard,
+            title: tr ? "Henüz izlenen film yok" : "No watched films yet",
+            subtitle: tr ? "İlk film işaretlendiğinde burada görünecek." : "Completed films will appear here.",
+          }
+        : {
+            Icon: Film,
+            title: tr ? "Bu rafta henüz film yok" : "Nothing on this shelf yet",
+            subtitle: tr ? "Listeye film eklendiğinde burada sıralanacak." : "Films added to this list will appear here.",
+          };
+
   return (
-    <div className="flex min-h-32 items-center gap-3 border border-dashed border-border px-4 py-6 text-sm text-muted">
-      <Film size={22} className="shrink-0 text-accent" aria-hidden="true" />
-      {t("publicProfile.empty")}
+    <div className="flex min-h-36 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-surface/60 px-6 py-8 text-center">
+      <span
+        className="mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface-2 text-accent"
+        aria-hidden="true"
+      >
+        <Icon size={18} strokeWidth={1.5} />
+      </span>
+      <p className="text-sm font-medium text-text">{title}</p>
+      <p className="mt-1 max-w-xs text-xs text-muted">{subtitle}</p>
     </div>
   );
 }
@@ -81,15 +108,25 @@ export default function PublicListGrid({
   onCopyList,
   copyingListId,
   copyStatus,
+  language = "tr-TR",
   t,
 }) {
+  const tr = language === "tr-TR" || language === "tr";
   const visibleLists = publicLists.filter((list) => list.visibility === "public");
 
   if (!visibleLists.length) {
     return (
-      <section className="flex min-h-64 flex-col items-center justify-center border border-dashed border-border px-5 py-16 text-center">
-        <Film size={28} className="mb-3 text-accent" aria-hidden="true" />
-        <h2 className="font-syne text-xl font-semibold text-text">{t("publicProfile.empty")}</h2>
+      <section className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-surface/60 px-6 py-14 text-center">
+        <span
+          className="mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-border bg-surface-2 text-accent"
+          aria-hidden="true"
+        >
+          <Film size={20} strokeWidth={1.5} />
+        </span>
+        <h2 className="text-base font-medium text-text">{t("publicProfile.empty")}</h2>
+        <p className="mt-1 max-w-xs text-xs text-muted">
+          {tr ? "Paylaşılan herkese açık film listesi henüz yok." : "No public film lists shared yet."}
+        </p>
       </section>
     );
   }
@@ -152,7 +189,7 @@ export default function PublicListGrid({
                 ))}
               </HorizontalMovieRail>
             ) : (
-              <EmptyList t={t} />
+              <EmptyList listId={list.id} language={language} />
             )}
             {copyStatus?.id === list.id && copyStatus.state === "error" && (
               <p className="mt-3 text-sm text-danger" role="status">{t("common.error")}</p>

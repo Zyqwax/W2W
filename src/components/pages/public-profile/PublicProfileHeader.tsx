@@ -2,7 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
 import FriendshipButton from "./FriendshipButton";
 
-export default function PublicProfileHeader({ targetUser, isFriend, requestStatus, language, onBack, onToggleFriend, t }) {
+export default function PublicProfileHeader({ targetUser, isFriend, isPreview = false, requestStatus, language, onBack, onToggleFriend, t }) {
   return (
     <header className="border-b border-border bg-surface">
       <div className="mx-auto max-w-5xl px-4 pb-8 pt-4 sm:px-6 sm:pb-8 md:px-8">
@@ -28,17 +28,21 @@ export default function PublicProfileHeader({ targetUser, isFriend, requestStatu
               <h1 className="truncate font-syne text-2xl font-medium text-text sm:text-3xl">
                 {targetUser.displayName || "Kullanıcı"}
               </h1>
-              <p className="mt-1 text-sm text-muted">{t("publicProfile.subtitle")}</p>
+              <p className="mt-1 text-sm text-muted">
+                {language === "en" ? "Public film & series archive" : "Herkese açık film ve dizi arşivi"}
+              </p>
             </div>
           </div>
 
-          <FriendshipButton
-            isFriend={isFriend}
-            requestStatus={requestStatus}
-            language={language}
-            onToggleFriend={onToggleFriend}
-            t={t}
-          />
+          {!isPreview && (
+            <FriendshipButton
+              isFriend={isFriend}
+              requestStatus={requestStatus}
+              language={language}
+              onToggleFriend={onToggleFriend}
+              t={t}
+            />
+          )}
         </div>
       </div>
     </header>

@@ -2,8 +2,8 @@
 
 import { useAuth } from "@/context/AuthContext";
 import { useAppData } from "@/context/AppDataContext";
-import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, use } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useMemo, useState, use } from "react";
 import { db } from "@/lib/db-client";
 import {
   doc,
@@ -24,11 +24,14 @@ import PublicProfileView, {
 import { fetchAndCacheMovies } from "@/lib/tmdb";
 import { getLanguageConfig, translate } from "@/lib/i18n";
 import { generateListId } from "@/lib/user-lists";
+import type { TvLibraryItem } from "@/lib/tv";
 
-export default function PublicProfilePage(props: { params: Promise<{ id: string }> }) {
+function PublicProfileContent(props: { params: Promise<{ id: string }> }) {
   const params = use(props.params);
   const targetUid = params.id;
+  const searchParams = useSearchParams();
   const { user, loading: authLoading, language, region } = useAuth();
+  const isPreview = searchParams.get("preview") === "1" && user?.uid === targetUid;
   const { movies: myMovies, moviesLoading, watchedMovieIds, listMovies } = useAppData();
   const router = useRouter();
   const [targetUser, setTargetUser] = useState(null);
@@ -38,6 +41,10 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
   const [publicLists, setPublicLists] = useState([]);
   const [localizedListMovies, setLocalizedListMovies] = useState({});
   const [rawPublicListMovies, setRawPublicListMovies] = useState({});
+  const [targetSeries, setTargetSeries] = useState<TvLibraryItem[]>([]);
+  const [seriesLoading, setSeriesLoading] = useState(true);
+  const [mySeries, setMySeries] = useState<TvLibraryItem[]>([]);
+  const [mySeriesLoading, setMySeriesLoading] = useState(true);
   const publicWatchedMovies = useMemo(() => rawPublicListMovies["watched"] || [], [rawPublicListMovies]);
   const publicWatchedIds = useMemo(() => new Set(publicWatchedMovies.map((movie) => String(movie.id))), [publicWatchedMovies]);
   const [copyingListId, setCopyingListId] = useState(null);
@@ -48,9 +55,8 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
     ...Object.values(listMovies || {}).flat().map((movie) => String(movie.id)),
   ]), [listMovies, myMovies]);
   const visiblePublicLists = useMemo(() => {
-    const storedWatchedList = publicLists.find((list) => list.id === "watched");
-    const otherLists = publicLists.filter((list) => list.id !== "watched");
-    return storedWatchedList ? [...otherLists, storedWatchedList] : otherLists;
+    const rank = (id: string) => (id === "watched" ? 0 : id === "wishlist" ? 1 : 2);
+    return [...publicLists].sort((a, b) => rank(a.id) - rank(b.id));
   }, [publicLists]);
 
   const publicListMovies = useMemo(() => Object.fromEntries(
@@ -69,7 +75,7 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
       router.push("/login");
       return;
     }
-    if (user && user.uid === targetUid) {
+    if (user && user.uid === targetUid && !isPreview) {
       router.replace("/profile");
       return;
     }
@@ -85,15 +91,36 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
       };
       fetchUser();
       let active = true;
-      fetch("/api/friend-requests").then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then((data) => {
-        if (active) setRequestStatus(data.incoming.some((item) => item.senderId === targetUid) ? "incoming" : data.outgoing.includes(targetUid) ? "outgoing" : "none");
-      }).catch(() => { if (active) setRequestStatus("error"); });
+      fetch(`/api/tv?action=library&ownerId=${encodeURIComponent(targetUid)}`)
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((rows) => { if (active) setTargetSeries(rows); })
+        .catch(() => { if (active) setTargetSeries([]); })
+        .finally(() => { if (active) setSeriesLoading(false); });
 
-      const friendRef = doc(db, "users", user.uid, "friends", targetUid);
-      const unsubscribeFriend = onSnapshot(friendRef, (docSnap) => {
-        setIsFriend(docSnap.exists());
-        setLoading(false);
-      });
+      let unsubscribeFriend: (() => void) | undefined;
+      if (isPreview) {
+        Promise.resolve().then(() => {
+          if (active) {
+            setLoading(false);
+            setMySeriesLoading(false);
+          }
+        });
+      } else {
+        fetch("/api/tv?action=library")
+          .then((r) => (r.ok ? r.json() : Promise.reject()))
+          .then((rows) => { if (active) setMySeries(rows); })
+          .catch(() => { if (active) setMySeries([]); })
+          .finally(() => { if (active) setMySeriesLoading(false); });
+        fetch("/api/friend-requests").then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then((data) => {
+          if (active) setRequestStatus(data.incoming.some((item) => item.senderId === targetUid) ? "incoming" : data.outgoing.includes(targetUid) ? "outgoing" : "none");
+        }).catch(() => { if (active) setRequestStatus("error"); });
+
+        const friendRef = doc(db, "users", user.uid, "friends", targetUid);
+        unsubscribeFriend = onSnapshot(friendRef, (docSnap) => {
+          setIsFriend(docSnap.exists());
+          setLoading(false);
+        });
+      }
       const publicListsQ = query(
         collection(db, "users", targetUid, "lists"),
         where("visibility", "==", "public"),
@@ -119,12 +146,12 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
       });
       return () => {
         active = false;
-        unsubscribeFriend();
+        unsubscribeFriend?.();
         unsubscribePublicLists();
         listMovieUnsubscribes.forEach((unsubscribe) => unsubscribe());
       };
     }
-  }, [user, authLoading, router, targetUid]);
+  }, [user, authLoading, router, targetUid, isPreview]);
 
   useEffect(() => {
     let active = true;
@@ -213,6 +240,7 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
     <PublicProfileView
       targetUser={targetUser}
       isFriend={isFriend}
+      isPreview={isPreview}
       requestStatus={requestStatus}
       language={language}
       targetUid={targetUid}
@@ -225,8 +253,20 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
       t={t}
       publicLists={visiblePublicLists}
       publicListMovies={publicListMovies}
+      series={targetSeries}
+      seriesLoading={seriesLoading}
+      mySeries={mySeries}
+      mySeriesLoading={mySeriesLoading}
       myMovies={myMovies}
       moviesLoading={moviesLoading}
     />
+  );
+}
+
+export default function PublicProfilePage(props: { params: Promise<{ id: string }> }) {
+  return (
+    <Suspense fallback={<PublicProfileLoading />}>
+      <PublicProfileContent params={props.params} />
+    </Suspense>
   );
 }

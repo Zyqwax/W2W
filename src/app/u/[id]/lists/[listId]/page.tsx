@@ -41,7 +41,7 @@ export default function PublicListDetailPage(props: { params: Promise<{ id: stri
   const [localizedMovies, setLocalizedMovies] = useState([]);
   const [series, setSeries] = useState<any[]>([]);
   useEffect(() => {
-    if (!user || !list || list === false) return;
+    if (!user || !list || list === false || listId === "wishlist" || listId === "watched") return;
     let active = true;
     fetch(`/api/tv?action=list&ownerId=${encodeURIComponent(targetUid)}&listId=${encodeURIComponent(listId)}`).then((r) => r.ok ? r.json() : Promise.reject()).then((rows) => { if (active) setSeries(rows); }).catch(() => { if (active) setSeries([]); });
     return () => { active = false; };

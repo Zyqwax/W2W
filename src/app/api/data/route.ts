@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -22,6 +22,8 @@ import {
 type Session = Awaited<ReturnType<typeof auth.api.getSession>>;
 type Filter = { field: string; op: string; value: unknown };
 type DocRecord = { id: string; data: Record<string, any> };
+
+const isDefaultListId = (id: string) => id === "wishlist" || id === "watched";
 
 function cleanPath(value: string | null) {
   const parts = (value || "").split("/").filter(Boolean);
@@ -68,7 +70,7 @@ async function readDocument(path: string, session: Session = null): Promise<DocR
   }
   if (p[0] === "users" && p[2] === "lists" && p.length === 4) {
     const [row] = await db.select().from(lists).where(and(eq(lists.userId, p[1]), eq(lists.id, p[3]))).limit(1);
-    return row ? { id: row.id, data: { id: row.id, name: row.name, type: row.type, visibility: row.visibility, showOnHome: row.showOnHome, createdAt: row.createdAt, updatedAt: row.updatedAt } } : null;
+    return row ? { id: row.id, data: { id: row.id, name: row.name, type: row.type, visibility: isDefaultListId(row.id) ? "public" : row.visibility, showOnHome: row.showOnHome, createdAt: row.createdAt, updatedAt: row.updatedAt } } : null;
   }
   if (p[0] === "users" && p[2] === "lists" && p.length === 6 && p[4] === "movies") {
     if (p[3] === "watched") {
@@ -117,6 +119,7 @@ async function canAccess(path: string, method: string, session: Session): Promis
     if (p[2] === "lists") {
       if (owner) return true;
       if (p.length === 3) return true;
+      if (isDefaultListId(p[3])) return true;
       const [list] = await db.select({ visibility: lists.visibility }).from(lists)
         .where(and(eq(lists.userId, p[1]), eq(lists.id, p[3]))).limit(1);
       return list?.visibility === "public";
@@ -147,8 +150,8 @@ async function readCollection(path: string, session: Session): Promise<DocRecord
   }
   if (p[0] === "users" && p[2] === "lists" && p.length === 3) {
     const owner = p[1] === session?.user.id;
-    const rows = await db.select().from(lists).where(owner ? eq(lists.userId, p[1]) : and(eq(lists.userId, p[1]), eq(lists.visibility, "public")));
-    return rows.map((row) => ({ id: row.id, data: { id: row.id, name: row.name, type: row.type, visibility: row.visibility, showOnHome: row.showOnHome, createdAt: row.createdAt, updatedAt: row.updatedAt } }));
+    const rows = await db.select().from(lists).where(owner ? eq(lists.userId, p[1]) : and(eq(lists.userId, p[1]), or(eq(lists.visibility, "public"), inArray(lists.id, ["wishlist", "watched"]))));
+    return rows.map((row) => ({ id: row.id, data: { id: row.id, name: row.name, type: row.type, visibility: isDefaultListId(row.id) ? "public" : row.visibility, showOnHome: row.showOnHome, createdAt: row.createdAt, updatedAt: row.updatedAt } }));
   }
   if (p[0] === "users" && p[2] === "lists" && p.length === 5 && p[4] === "movies") {
     if (p[3] === "watched") {
@@ -245,7 +248,7 @@ async function writeDocument(path: string, data: Record<string, any>, createOnly
     return row ? { id: row.id, data: { uid: row.id, displayName: row.name, photoURL: row.image, email: row.email, language: row.language, region: row.region, lastSeen: row.lastSeenAt } } : null;
   }
   if (p[0] === "users" && p[2] === "lists" && p.length === 4) {
-    const values = { id: p[3], userId: p[1], name: data.name ?? p[3], type: data.type ?? "custom", visibility: data.visibility ?? "private", showOnHome: Boolean(data.showOnHome), createdAt: asDate(data.createdAt), updatedAt: asDate(data.updatedAt) };
+    const values = { id: p[3], userId: p[1], name: data.name ?? p[3], type: data.type ?? "custom", visibility: isDefaultListId(p[3]) ? "public" : (data.visibility ?? "private"), showOnHome: Boolean(data.showOnHome), createdAt: asDate(data.createdAt), updatedAt: asDate(data.updatedAt) };
     const [row] = createOnly
       ? await db.insert(lists).values(values).onConflictDoNothing().returning()
       : await db.insert(lists).values(values).onConflictDoUpdate({ target: [lists.userId, lists.id], set: values }).returning();

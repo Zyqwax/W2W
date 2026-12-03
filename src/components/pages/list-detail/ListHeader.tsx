@@ -18,7 +18,8 @@ function createdDate(value, language) {
 }
 
 export default function ListHeader({ list, count, language, t }) {
-  const isPrivate = list.visibility === "private";
+  const isDefault = list.id === "wishlist" || list.id === "watched";
+  const isPrivate = !isDefault && list.visibility === "private";
   const title = listTitle(list, t);
   const date = createdDate(list.createdAt, language);
   const VisibilityIcon = isPrivate ? Lock : Globe2;

@@ -36,11 +36,5 @@
     "eslint-config-next": "16.4.6",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3"
-  },
-  "pnpm": {
-    "overrides": {
-      "source-map-js": "^1.2.2",
-      "esbuild": "^0.25.0"
-    }
   }
 }

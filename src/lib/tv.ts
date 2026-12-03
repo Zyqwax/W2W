@@ -181,3 +181,19 @@ export async function tvRequest<T>(
   if (!response.ok) throw new Error("TV request failed");
   return response.json();
 }
+export function compareWatchedSeries(
+  mine: TvLibraryItem[],
+  theirs: TvLibraryItem[],
+) {
+  const isWatched = (item: TvLibraryItem) =>
+    item.state.status !== "watchlist" || (item.watchedCount ?? 0) > 0;
+  const mineWatched = mine.filter(isWatched);
+  const theirWatched = theirs.filter(isWatched);
+  const mineIds = new Set(mineWatched.map((i) => String(i.series.id)));
+  const theirIds = new Set(theirWatched.map((i) => String(i.series.id)));
+  return {
+    common: theirWatched.filter((i) => mineIds.has(String(i.series.id))),
+    mine: mineWatched.filter((i) => !theirIds.has(String(i.series.id))),
+    theirs: theirWatched.filter((i) => !mineIds.has(String(i.series.id))),
+  };
+}

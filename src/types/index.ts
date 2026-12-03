@@ -152,6 +152,7 @@ export interface AuthContextType {
   language: LanguageCode;
   region: RegionCode;
   updatePreferences: (preferences: { language?: string; region?: string }) => Promise<void>;
+  updateDisplayName: (displayName: string) => Promise<void>;
 }
 
 export interface AppDataContextType {

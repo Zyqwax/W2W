@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isAired, airedRegularEpisodes, progressFor, sortTvLibrary } from "../src/lib/tv.ts";
+import { isAired, airedRegularEpisodes, progressFor, sortTvLibrary, compareWatchedSeries } from "../src/lib/tv.ts";
 const ep = (season, number, date = "2020-01-01") => ({
   season_number: season,
   episode_number: number,
@@ -82,4 +82,36 @@ test("sortTvLibrary orders all series as watching, completed, watchlist, on_hold
     ["watching", "completed", "watchlist", "on_hold", "dropped"],
   );
   assert.equal(input[0].state.status, "dropped");
+});
+test("compareWatchedSeries excludes unstarted watchlist and partitions common, mine, and theirs", () => {
+  const row = (id, status, watchedCount = 0) => ({
+    series: { id, name: `Show ${id}` },
+    state: { status },
+    watchedCount,
+  });
+  const mine = [
+    row("1", "watching", 3),
+    row("2", "completed", 10),
+    row("3", "watchlist", 0),
+    row("4", "watchlist", 1),
+  ];
+  const theirs = [
+    row("1", "completed", 12),
+    row("4", "on_hold", 2),
+    row("5", "watching", 4),
+    row("6", "watchlist", 0),
+  ];
+  const result = compareWatchedSeries(mine, theirs);
+  assert.deepEqual(
+    result.common.map((x) => x.series.id),
+    ["1", "4"],
+  );
+  assert.deepEqual(
+    result.mine.map((x) => x.series.id),
+    ["2"],
+  );
+  assert.deepEqual(
+    result.theirs.map((x) => x.series.id),
+    ["5"],
+  );
 });

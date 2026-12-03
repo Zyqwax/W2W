@@ -8,9 +8,9 @@ export default function FriendshipButton({ isFriend, requestStatus, language, on
           type="button"
           onClick={onToggleFriend}
           aria-label={t("publicProfile.removeFriend")}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-md)] border border-border bg-surface-2 px-5 text-sm font-semibold text-text transition-colors hover:border-accent/60 hover:bg-surface-2/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-[10px] border border-border bg-surface-2 px-4 text-sm font-medium text-text transition-colors duration-150 hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <UserCheck size={17} aria-hidden="true" />
+          <UserCheck size={16} strokeWidth={1.5} aria-hidden="true" />
           {t("publicProfile.friend")}
         </button>
       </div>
@@ -22,9 +22,9 @@ export default function FriendshipButton({ isFriend, requestStatus, language, on
       type="button"
       onClick={onToggleFriend}
       disabled={requestStatus === "loading" || requestStatus === "error"}
-      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-md)] bg-accent px-5 text-sm font-semibold text-white transition-colors hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:w-auto"
+      className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-[10px] bg-accent px-4 text-sm font-medium text-bg transition-[filter] duration-150 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50 sm:w-auto"
     >
-      <UserPlus size={17} aria-hidden="true" />
+      <UserPlus size={16} strokeWidth={1.5} aria-hidden="true" />
       {requestStatus === "incoming" ? (language === "en" ? "Accept request" : "İsteği kabul et") : requestStatus === "outgoing" ? (language === "en" ? "Cancel request" : "İsteği iptal et") : requestStatus === "error" ? (language === "en" ? "Requests unavailable" : "İstekler yüklenemedi") : t("publicProfile.addFriend")}
     </button>
   );

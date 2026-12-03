@@ -63,6 +63,7 @@ const AuthContext = createContext<AuthContextType>({
   language: DEFAULT_LANGUAGE,
   region: DEFAULT_REGION,
   updatePreferences: async () => {},
+  updateDisplayName: async () => {},
 });
 
 export const useAuth = () => useContext(AuthContext);
@@ -76,19 +77,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const rawName = rawUser?.name ?? null;
   const rawEmail = rawUser?.email ?? null;
   const rawImage = rawUser?.image ?? null;
+  const [displayNameOverride, setDisplayNameOverride] = useState<string | null>(null);
 
   const user = useMemo<AuthContextType["user"]>(() => {
     if (!rawId) return null;
+    const resolvedName = displayNameOverride ?? rawName ?? "";
     return {
       id: rawId,
       uid: rawId,
-      name: rawName ?? "",
-      displayName: rawName ?? "",
+      name: resolvedName,
+      displayName: resolvedName,
       email: rawEmail ?? "",
       image: rawImage,
       photoURL: rawImage,
     };
-  }, [rawId, rawName, rawEmail, rawImage]);
+  }, [rawId, rawName, rawEmail, rawImage, displayNameOverride]);
 
   const [profileLoading, setProfileLoading] = useState(true);
   const loading = isPending || profileLoading;
@@ -117,7 +120,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       loadedUidRef.current = null;
       lastSeenUidRef.current = null;
       queueMicrotask(() => {
-        if (active) setProfileLoading(false);
+        if (!active) return;
+        setDisplayNameOverride(null);
+        setProfileLoading(false);
       });
       return () => { active = false; };
     }
@@ -150,6 +155,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           loadedUidRef.current = rawId;
           setLanguage((prev) => (prev === nextLang ? prev : nextLang));
           setRegion((prev) => (prev === nextRegion ? prev : nextRegion));
+          if (typeof profile.displayName === "string" && profile.displayName.trim() && profile.displayName !== rawName) {
+            setDisplayNameOverride(profile.displayName);
+          }
         }
 
         const lastSeenKey = `w2w_last_seen_${rawId}`;
@@ -166,10 +174,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
               // Ignore sessionStorage errors.
             }
           }
-          // Save basic profile info without replacing existing preferences or wiping client caches.
+          // Save basic profile info without replacing existing preferences or custom display name.
           await setDoc(userRef, {
             uid: rawId,
-            displayName: rawName ?? "",
+            ...(profile.displayName ? {} : { displayName: rawName ?? "" }),
             photoURL: rawImage,
             email: rawEmail ?? "",
             lastSeen: serverTimestamp()
@@ -226,6 +234,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [user, language, region]);
 
+  const updateDisplayName = useCallback(async (nextName: string) => {
+    if (!user) throw new Error("Not authenticated");
+    const trimmed = nextName.trim();
+    if (!trimmed || trimmed.length > 80) throw new Error("Invalid display name");
+
+    const previous = displayNameOverride;
+    setDisplayNameOverride(trimmed);
+    try {
+      await setDoc(doc(db, "users", user.uid), { displayName: trimmed }, { merge: true, silent: true });
+    } catch (error) {
+      setDisplayNameOverride(previous);
+      throw error;
+    }
+  }, [user, displayNameOverride]);
+
   const value = useMemo<AuthContextType>(() => ({
     user,
     loading,
@@ -234,7 +257,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     language,
     region,
     updatePreferences,
-  }), [user, loading, loginWithGoogle, logout, language, region, updatePreferences]);
+    updateDisplayName,
+  }), [user, loading, loginWithGoogle, logout, language, region, updatePreferences, updateDisplayName]);
 
   return (
     <AuthContext.Provider value={value}>
