@@ -1,3 +1,4 @@
+import { rejectUnsafeWrite } from "@/lib/request-security";
 import { and, desc, eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -19,6 +20,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const rejected = rejectUnsafeWrite(request); if (rejected) return rejected;
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session?.user) return Response.json({ error: "Unauthorized" }, { status: 401 });
   try {

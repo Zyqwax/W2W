@@ -1,3 +1,4 @@
+import FriendRequests from "@/components/pages/profile/FriendRequests";
 import Image from "next/image";
 import Link from "next/link";
 import { Users } from "lucide-react";
@@ -128,6 +129,7 @@ export default function ProfileView({
         <div className="mt-5 grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)] lg:items-start">
           <div className="min-w-0"><RecentlyWatched movies={recentlyWatched} t={t} /></div>
           <div className="min-w-0 space-y-5">
+            <FriendRequests language={language} />
             <FriendsSection friends={friends} onShare={onShare} t={t} language={language} />
             <PreferencesSection language={language} region={region} onChange={onPreferenceChange} status={preferenceStatus} t={t} />
           </div>

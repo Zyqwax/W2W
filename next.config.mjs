@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
+  experimental: { agentUpgrade: "security" },
   allowedDevOrigins: ['10.134.83.148'],
   images: {
     remotePatterns: [

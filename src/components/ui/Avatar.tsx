@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { safeAvatarUrl } from "@/lib/avatar-url";
 import clsx from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -31,6 +32,7 @@ export interface AvatarProps {
 }
 
 export default function Avatar({ user, size = 40, alt, className = "" }: AvatarProps) {
+  const photoURL = safeAvatarUrl(user?.photoURL);
   return (
     <span
       className={twMerge(
@@ -42,9 +44,9 @@ export default function Avatar({ user, size = 40, alt, className = "" }: AvatarP
       style={{ width: size, height: size }}
       aria-label={alt || user?.displayName || "User avatar"}
     >
-      {user?.photoURL ? (
+      {photoURL ? (
         <Image
-          src={user.photoURL}
+          src={photoURL}
           alt={alt || user.displayName || "User avatar"}
           fill
           sizes={`${size}px`}

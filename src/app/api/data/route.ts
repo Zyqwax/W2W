@@ -2,6 +2,8 @@ import { and, eq, sql } from "drizzle-orm";
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { safeAvatarUrl } from "@/lib/avatar-url";
+import { rejectUnsafeWrite } from "@/lib/request-security";
 import { safeProviderUrl } from "@/lib/provider-url";
 import {
   chats,
@@ -232,7 +234,10 @@ async function writeDocument(path: string, data: Record<string, any>, createOnly
   if (p[0] === "users" && p.length === 2) {
     const values: Record<string, any> = { updatedAt: new Date() };
     if (data.displayName !== undefined) values.name = data.displayName;
-    if (data.photoURL !== undefined) values.image = data.photoURL;
+    if (data.photoURL !== undefined) {
+      if (data.photoURL && !safeAvatarUrl(data.photoURL)) throw new Error("Invalid avatar URL");
+      values.image = safeAvatarUrl(data.photoURL);
+    }
     if (data.language !== undefined) values.language = data.language;
     if (data.region !== undefined) values.region = data.region;
     if (data.lastSeen !== undefined) values.lastSeenAt = asDate(data.lastSeen);
@@ -263,17 +268,6 @@ async function writeDocument(path: string, data: Record<string, any>, createOnly
     const [row] = await db.insert(watchLogs).values(values).onConflictDoUpdate({ target: [watchLogs.userId, watchLogs.movieId], set: values }).returning();
     return { id: row.movieId, data: { movieId: row.movieId, isWatched: row.isWatched, watchedAt: row.watchedAt, watchHistory: row.watchHistory, rating: row.rating, review: row.review, updatedAt: row.updatedAt } };
   }
-  if (p[0] === "users" && p[2] === "friends" && p.length === 4) {
-    if (p[1] === p[3]) throw new Error("Cannot add yourself as a friend");
-    const createdAt = asDate(data.addedAt);
-    await db.transaction(async (tx) => {
-      await tx.insert(friends).values([
-        { userId: p[1], friendUserId: p[3], createdAt },
-        { userId: p[3], friendUserId: p[1], createdAt },
-      ]).onConflictDoNothing();
-    });
-    return { id: p[3], data: { uid: p[3], addedAt: createdAt } };
-  }
   if (p[0] === "chats" && p.length === 2) {
     const values = { id: p[1], participants: Array.isArray(data.participants) ? data.participants : [], lastMessage: data.lastMessage ?? null, lastMessageAt: data.lastMessageAt ? asDate(data.lastMessageAt) : null, lastMessageSenderId: data.lastMessageSenderId || null, unreadBy: Array.isArray(data.unreadBy) ? data.unreadBy : [], updatedAt: new Date() };
     const [row] = await db.insert(chats).values(values).onConflictDoUpdate({ target: chats.id, set: { lastMessage: values.lastMessage, lastMessageAt: values.lastMessageAt, lastMessageSenderId: values.lastMessageSenderId, unreadBy: values.unreadBy, updatedAt: values.updatedAt } }).returning();
@@ -294,6 +288,7 @@ async function writeData(request: NextRequest, mode: "set" | "update") {
   const session = await sessionFor(request);
   if (!session?.user || !(await canAccess(path, "POST", session))) return Response.json({ error: "Forbidden" }, { status: 403 });
   const p = path.split("/");
+  if (p[0] === "users" && p[2] === "friends") return Response.json({ error: "Use friend requests" }, { status: 403 });
   if (p[0] === "chats" && p.length === 2) {
     const current = await readDocument(path);
     if (!current && !body.data?.participants?.includes(session.user.id)) return Response.json({ error: "Forbidden" }, { status: 403 });
@@ -314,16 +309,19 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const rejected = rejectUnsafeWrite(request); if (rejected) return rejected;
   try { return await writeData(request, "set"); }
   catch (error) { console.error("Data write failed:", error); return Response.json({ error: "Invalid request" }, { status: 400 }); }
 }
 
 export async function PATCH(request: NextRequest) {
+  const rejected = rejectUnsafeWrite(request); if (rejected) return rejected;
   try { return await writeData(request, "update"); }
   catch (error) { console.error("Data update failed:", error); return Response.json({ error: "Invalid request" }, { status: 400 }); }
 }
 
 export async function DELETE(request: NextRequest) {
+  const rejected = rejectUnsafeWrite(request); if (rejected) return rejected;
   try {
     const path = cleanPath(request.nextUrl.searchParams.get("path"));
     const session = await sessionFor(request);

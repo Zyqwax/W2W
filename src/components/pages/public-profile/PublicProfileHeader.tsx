@@ -2,7 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
 import FriendshipButton from "./FriendshipButton";
 
-export default function PublicProfileHeader({ targetUser, isFriend, onBack, onToggleFriend, t }) {
+export default function PublicProfileHeader({ targetUser, isFriend, requestStatus, language, onBack, onToggleFriend, t }) {
   return (
     <header className="relative overflow-hidden border-b border-border">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_0%,var(--color-accent-glow),transparent_42%),linear-gradient(140deg,var(--color-surface),var(--color-bg))]" aria-hidden="true" />
@@ -35,6 +35,8 @@ export default function PublicProfileHeader({ targetUser, isFriend, onBack, onTo
 
           <FriendshipButton
             isFriend={isFriend}
+            requestStatus={requestStatus}
+            language={language}
             onToggleFriend={onToggleFriend}
             t={t}
           />

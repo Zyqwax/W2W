@@ -1,3 +1,4 @@
+import { rejectUnsafeWrite } from "@/lib/request-security";
 import { NextRequest } from "next/server";
 import { and, eq, count } from "drizzle-orm";
 import { auth } from "@/lib/auth";
@@ -149,6 +150,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const rejected = rejectUnsafeWrite(request); if (rejected) return rejected;
   const current = await session(request);
   if (!current)
     return Response.json({ error: "Unauthorized" }, { status: 401 });

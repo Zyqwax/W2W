@@ -73,10 +73,9 @@ export default function SearchPage() {
   // ── API effects ───────────────────────────────────────────────────────────
   const fetchTrending = useCallback(async () => {
     try {
-      const apiKey = process.env.NEXT_PUBLIC_TMDB_API_KEY || "demo_key";
       const { tmdb } = getLanguageConfig(language);
       const res = await fetch(
-        `https://api.themoviedb.org/3/trending/movie/day?api_key=${apiKey}&language=${encodeURIComponent(tmdb)}&region=${encodeURIComponent(region)}`,
+        `/api/search?action=trending&language=${encodeURIComponent(tmdb)}&region=${encodeURIComponent(region)}`,
       );
       if (res.ok) {
         const data = await res.json();
@@ -112,10 +111,9 @@ export default function SearchPage() {
       }
       setLoading(true);
       try {
-        const apiKey = process.env.NEXT_PUBLIC_TMDB_API_KEY || "demo_key";
-        const { tmdb } = getLanguageConfig(language);
+          const { tmdb } = getLanguageConfig(language);
         const res = await fetch(
-          `https://api.themoviedb.org/3/search/movie?api_key=${apiKey}&query=${encodeURIComponent(searchQuery)}&language=${encodeURIComponent(tmdb)}&region=${encodeURIComponent(region)}&page=1`,
+          `/api/search?action=search&q=${encodeURIComponent(searchQuery)}&language=${encodeURIComponent(tmdb)}&region=${encodeURIComponent(region)}`,
         );
         if (!res.ok) throw new Error(`TMDB search failed (${res.status})`);
         const data = await res.json();
@@ -138,9 +136,8 @@ export default function SearchPage() {
     setSearchError(false);
     setLoading(true);
     try {
-      const apiKey = process.env.NEXT_PUBLIC_TMDB_API_KEY || "demo_key";
       const { tmdb } = getLanguageConfig(language);
-      const response = await fetch(`https://api.themoviedb.org/3/discover/movie?api_key=${apiKey}&with_genres=${genreId}&sort_by=popularity.desc&language=${encodeURIComponent(tmdb)}&region=${encodeURIComponent(region)}&page=1`);
+      const response = await fetch(`/api/search?action=genre&filter=${encodeURIComponent(genreId)}&language=${encodeURIComponent(tmdb)}&region=${encodeURIComponent(region)}`);
       if (!response.ok) throw new Error(`TMDB genre discovery failed (${response.status})`);
       setGenreMovies((await response.json()).results || []);
     } catch (error) {
@@ -158,9 +155,8 @@ export default function SearchPage() {
     if (!year) return;
     setLoading(true);
     try {
-      const apiKey = process.env.NEXT_PUBLIC_TMDB_API_KEY || "demo_key";
       const { tmdb } = getLanguageConfig(language);
-      const response = await fetch(`https://api.themoviedb.org/3/discover/movie?api_key=${apiKey}&primary_release_year=${year}&sort_by=popularity.desc&language=${encodeURIComponent(tmdb)}&region=${encodeURIComponent(region)}&page=1`);
+      const response = await fetch(`/api/search?action=year&filter=${encodeURIComponent(year)}&language=${encodeURIComponent(tmdb)}&region=${encodeURIComponent(region)}`);
       if (!response.ok) throw new Error(`TMDB year discovery failed (${response.status})`);
       setYearMovies((await response.json()).results || []);
     } catch (error) {

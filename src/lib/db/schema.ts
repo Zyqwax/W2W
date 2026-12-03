@@ -125,6 +125,18 @@ export const friends = pgTable("friends", {
   index("friends_friend_user_id_idx").on(table.friendUserId),
 ]);
 
+export const friendRequests = pgTable("friend_requests", {
+  senderId: text("sender_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  recipientId: text("recipient_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [primaryKey({ columns: [table.senderId, table.recipientId] }), index("friend_requests_recipient_idx").on(table.recipientId)]);
+
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull().defaultNow(),
+  count: integer("count").notNull().default(0),
+});
+
 export const recommendations = pgTable("recommendations", {
   senderId: text("sender_id").notNull().references(() => user.id, { onDelete: "cascade" }),
   recipientId: text("recipient_id").notNull().references(() => user.id, { onDelete: "cascade" }),

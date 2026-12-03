@@ -33,6 +33,7 @@ export function PublicProfileNotFound({ t }) {
 export default function PublicProfileView({
   targetUser,
   isFriend,
+  requestStatus,
   targetUid,
   ownerName,
   publicLists,
@@ -52,6 +53,8 @@ export default function PublicProfileView({
       <PublicProfileHeader
         targetUser={targetUser}
         isFriend={isFriend}
+        requestStatus={requestStatus}
+        language={language}
         onBack={onBack}
         onToggleFriend={onToggleFriend}
         t={t}

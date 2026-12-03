@@ -14,6 +14,7 @@ import {
   setDoc,
   deleteDoc,
   serverTimestamp,
+  notifyDataChanged,
   where,
 } from "@/lib/store-client";
 import PublicProfileView, {
@@ -32,6 +33,7 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
   const router = useRouter();
   const [targetUser, setTargetUser] = useState(null);
   const [isFriend, setIsFriend] = useState(false);
+  const [requestStatus, setRequestStatus] = useState("loading");
   const [loading, setLoading] = useState(true);
   const [publicLists, setPublicLists] = useState([]);
   const [localizedListMovies, setLocalizedListMovies] = useState({});
@@ -82,6 +84,10 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
         }
       };
       fetchUser();
+      let active = true;
+      fetch("/api/friend-requests").then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then((data) => {
+        if (active) setRequestStatus(data.incoming.some((item) => item.senderId === targetUid) ? "incoming" : data.outgoing.includes(targetUid) ? "outgoing" : "none");
+      }).catch(() => { if (active) setRequestStatus("error"); });
 
       const friendRef = doc(db, "users", user.uid, "friends", targetUid);
       const unsubscribeFriend = onSnapshot(friendRef, (docSnap) => {
@@ -112,6 +118,7 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
         });
       });
       return () => {
+        active = false;
         unsubscribeFriend();
         unsubscribePublicLists();
         listMovieUnsubscribes.forEach((unsubscribe) => unsubscribe());
@@ -139,16 +146,18 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
   // ── Controller actions ─────────────────────────────────────────────────
   const handleToggleFriend = async () => {
     try {
-      const friendRef = doc(db, "users", user.uid, "friends", targetUid);
       if (isFriend) {
-        await deleteDoc(friendRef);
+        await deleteDoc(doc(db, "users", user.uid, "friends", targetUid));
+        setIsFriend(false);
+        setRequestStatus("none");
       } else {
-        await setDoc(friendRef, {
-          uid: targetUid,
-          displayName: targetUser.displayName || "",
-          photoURL: targetUser.photoURL || "",
-          addedAt: serverTimestamp(),
-        });
+        const action = requestStatus === "incoming" ? "accept" : requestStatus === "outgoing" ? "cancel" : "send";
+        const response = await fetch("/api/friend-requests", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ userId: targetUid, action }) });
+        if (!response.ok) throw new Error("Friend request failed");
+        const result = await response.json();
+        setRequestStatus(result.status);
+        if (result.status === "friends") setIsFriend(true);
+        notifyDataChanged();
       }
     } catch (error) {
       console.error("Error toggling friend:", error);
@@ -204,6 +213,8 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
     <PublicProfileView
       targetUser={targetUser}
       isFriend={isFriend}
+      requestStatus={requestStatus}
+      language={language}
       targetUid={targetUid}
       ownerName={targetUser.displayName}
       onBack={() => router.back()}
@@ -216,7 +227,6 @@ export default function PublicProfilePage(props: { params: Promise<{ id: string 
       publicListMovies={publicListMovies}
       myMovies={myMovies}
       moviesLoading={moviesLoading}
-      language={language}
     />
   );
 }
