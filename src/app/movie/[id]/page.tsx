@@ -324,7 +324,7 @@ export default function MovieDetailPage({ params }: { params: Promise<{ id: stri
   if (loadError || !movie) {
     return (
       <main className="mx-auto flex min-h-[60vh] max-w-3xl flex-col items-center justify-center px-5 text-center">
-        <p className="text-xs font-medium text-accent">W2W</p>
+        <p className="text-xs font-medium text-accent">SHADE</p>
         <h1 className="mt-3 font-syne text-2xl font-medium text-text">
           {loadError ? (language === "tr" ? "Film bilgisi yüklenemedi" : "Movie details could not be loaded") : t("movie.notFound")}
         </h1>

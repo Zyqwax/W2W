@@ -38,7 +38,7 @@ export default function RecommendationsPage() {
   if (authLoading || (user && loading)) return <PageLoading />;
   if (!user) return <main className="p-8"><Link href="/login">{en ? "Sign in" : "Giriş yap"}</Link></main>;
   return <main className="mx-auto max-w-4xl px-4 py-8 text-text sm:px-8">
-    <p className="text-xs font-medium text-accent">W2W</p>
+    <p className="text-xs font-medium text-accent">SHADE</p>
     <h1 className="mt-1.5 text-3xl font-medium">{en ? "Recommendations" : "Öneriler"}</h1>
     <p className="mt-2 text-sm text-muted">{en ? "Films your friends think you might like" : "Arkadaşlarının senin için seçtiği filmler"}</p>
     {error && <p role="alert" className="mt-5 text-sm text-danger">{en ? "Something went wrong. Please try again." : "Bir sorun oluştu. Lütfen tekrar dene."}</p>}

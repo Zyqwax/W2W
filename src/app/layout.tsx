@@ -25,16 +25,16 @@ const jetbrainsMono = JetBrains_Mono({
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "https://seyir.app");
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "https://shade.tr");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "W2W — What to Watch",
-    template: "%s | W2W",
+    default: "SHADE — Kaydırmayı Bırak, İzlemeye Başla",
+    template: "%s | SHADE",
   },
-  description: "İzlediğiniz ve izleyeceğiniz filmleri takip edin, listeler oluşturun ve arkadaşlarınızla film önerileri paylaşın.",
-  applicationName: "W2W",
+  description: "Dijital platformlar arasında saatlerce gezinmeyi bırak. Sana en uygun film ve diziyi saniyeler içinde keşfet.",
+  applicationName: "SHADE",
   keywords: [
     "film takip",
     "film listesi",
@@ -43,11 +43,12 @@ export const metadata: Metadata = {
     "sinema",
     "movie tracker",
     "watchlist",
-    "W2W",
+    "SHADE",
+    "Shade Helps Audience Discover Entertainment",
   ],
-  authors: [{ name: "W2W" }],
-  creator: "W2W",
-  publisher: "W2W",
+  authors: [{ name: "SHADE" }],
+  creator: "SHADE",
+  publisher: "SHADE",
   formatDetection: {
     email: false,
     address: false,
@@ -57,17 +58,17 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "W2W — What to Watch",
-    description: "İzlediğiniz ve izleyeceğiniz filmleri takip edin, listeler oluşturun ve arkadaşlarınızla film önerileri paylaşın.",
+    title: "SHADE — Kaydırmayı Bırak, İzlemeye Başla",
+    description: "Dijital platformlar arasında saatlerce gezinmeyi bırak. Sana en uygun film ve diziyi saniyeler içinde keşfet.",
     url: siteUrl,
-    siteName: "W2W",
+    siteName: "SHADE",
     locale: "tr_TR",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "W2W — What to Watch",
-    description: "İzlediğiniz ve izleyeceğiniz filmleri takip edin, listeler oluşturun ve arkadaşlarınızla film önerileri paylaşın.",
+    title: "SHADE — Kaydırmayı Bırak, İzlemeye Başla",
+    description: "Dijital platformlar arasında saatlerce gezinmeyi bırak. Sana en uygun film ve diziyi saniyeler içinde keşfet.",
   },
   robots: {
     index: true,
@@ -84,7 +85,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "W2W",
+    title: "SHADE",
   },
   icons: {
     icon: [

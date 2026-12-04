@@ -77,7 +77,7 @@ export default function PublicReviews({
                       unoptimized
                     />
                   ) : (
-                    <span className="grid h-full place-items-center text-[10px] text-faint">W2W</span>
+                    <span className="grid h-full place-items-center text-[10px] text-faint">SHADE</span>
                   )}
                 </Link>
 

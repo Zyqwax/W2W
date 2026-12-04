@@ -56,7 +56,7 @@ export default function WatchedActions({
   return (
     <section aria-labelledby="movie-actions-heading">
       <div className="mb-4">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">W2W</p>
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">SHADE</p>
         <h2 id="movie-actions-heading" className="mt-1 font-syne text-xl font-bold text-text">
           {tr ? "Kütüphanen" : "Your library"}
         </h2>

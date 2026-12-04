@@ -20,7 +20,7 @@ export default function MovieHero({ movie, onBack, userStatus, userRating = null
         <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(9,9,11,.92)_0%,transparent_45%,rgba(9,9,11,.18)_100%)]" />
         <div className="relative flex min-h-[384px] flex-col justify-end gap-5 p-5 text-text sm:min-h-[432px] sm:flex-row sm:items-end sm:gap-8 sm:p-8 lg:min-h-[480px] lg:gap-10 lg:p-10">
           <div className="relative aspect-[2/3] w-28 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-surface-2 sm:w-36 lg:w-52">
-            {movie.posterPath ? <Image src={tmdbImage("w500", movie.posterPath)} alt={`${movie.title} poster`} fill sizes="(max-width: 640px) 112px, 208px" className="object-cover" unoptimized /> : <div className="grid h-full place-items-center text-muted">W2W</div>}
+            {movie.posterPath ? <Image src={tmdbImage("w500", movie.posterPath)} alt={`${movie.title} poster`} fill sizes="(max-width: 640px) 112px, 208px" className="object-cover" unoptimized /> : <div className="grid h-full place-items-center text-muted">SHADE</div>}
           </div>
           <div className="min-w-0 flex-1 pb-1">
             <div className="mb-3 flex flex-wrap items-center gap-2">

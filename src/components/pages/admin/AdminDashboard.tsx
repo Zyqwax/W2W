@@ -384,7 +384,7 @@ export default function AdminDashboard({ adminEmail }: { adminEmail: string }) {
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-xs font-medium text-accent">
               <Shield size={15} aria-hidden="true" />
-              <span>W2W Yönetim & Moderasyon</span>
+              <span>SHADE Yönetim & Moderasyon</span>
             </div>
             <h1 className="mt-1 font-syne text-2xl font-medium sm:text-3xl">Admin Panel</h1>
             <p className="mt-1 truncate text-xs text-muted">Yetkili oturum: {adminEmail}</p>

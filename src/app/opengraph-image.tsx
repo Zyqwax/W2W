@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "W2W — What to Watch";
+export const alt = "SHADE — Kaydırmayı Bırak, İzlemeye Başla";
 export const size = {
   width: 1200,
   height: 630,
@@ -50,31 +50,18 @@ export default async function Image() {
               width: 72,
               height: 72,
               borderRadius: 20,
-              background: "linear-gradient(135deg, #e11d48 0%, #9f1239 100%)",
+              background: "linear-gradient(135deg, #1B2234 0%, #101522 100%)",
+              border: "1px solid rgba(248, 250, 252, 0.14)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              boxShadow: "0 10px 30px -10px rgba(225, 29, 72, 0.5)",
+              boxShadow: "0 10px 30px -10px rgba(56, 189, 248, 0.25)",
             }}
           >
-            <svg
-              width="40"
-              height="40"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#ffffff"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <rect width="18" height="18" x="3" y="3" rx="2" />
-              <path d="M7 3v18" />
-              <path d="M3 7.5h4" />
-              <path d="M3 12h18" />
-              <path d="M3 16.5h4" />
-              <path d="M17 3v18" />
-              <path d="M17 7.5h4" />
-              <path d="M17 16.5h4" />
+            <svg width="48" height="48" viewBox="0 0 512 512" fill="none">
+              <rect x="66" y="164" width="380" height="184" rx="52" fill="#F8FAFC" />
+              <rect x="98" y="196" width="138" height="110" rx="30" fill="#FF5C77" />
+              <rect x="276" y="196" width="138" height="110" rx="30" fill="#38BDF8" />
             </svg>
           </div>
           <span
@@ -85,7 +72,7 @@ export default async function Image() {
               color: "#ffffff",
             }}
           >
-            W2W
+            SHADE
           </span>
         </div>
 
@@ -93,11 +80,11 @@ export default async function Image() {
           style={{
             fontSize: 32,
             fontWeight: 600,
-            color: "#f43f5e",
+            color: "#38BDF8",
             margin: "0 0 16px 0",
           }}
         >
-          What to Watch
+          Kaydırmayı Bırak, İzlemeye Başla
         </p>
 
         <p
@@ -110,7 +97,7 @@ export default async function Image() {
             margin: "0 0 40px 0",
           }}
         >
-          İzlediğiniz ve izleyeceğiniz filmleri takip edin, listeler oluşturun ve film önerileri paylaşın.
+          Dijital platformlar arasında saatlerce gezinmeyi bırak. Sana en uygun film ve diziyi saniyeler içinde keşfet.
         </p>
 
         <div

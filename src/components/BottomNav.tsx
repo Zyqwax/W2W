@@ -67,7 +67,7 @@ export default function BottomNav() {
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-border bg-surface px-4 py-6 lg:flex">
         <Link href="/" aria-label={t("nav.homeLink")} className="mb-8 flex items-center gap-2.5 rounded-[10px] px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
           <Image src="/icon.svg" alt="" width={28} height={28} className="h-7 w-7 rounded-md" priority />
-          <span className="font-syne text-lg font-medium tracking-tight text-text">W2W</span>
+          <span className="font-syne text-lg font-medium tracking-tight text-text">SHADE</span>
         </Link>
         <p className="mb-2 px-3 text-xs font-normal text-faint">{language === "en" ? "Your space" : "Alanım"}</p>
         <nav className="flex flex-col gap-1" aria-label={t("nav.main")}>
@@ -91,7 +91,7 @@ export default function BottomNav() {
       <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-bg px-4 lg:left-64 lg:px-8">
         <Link href="/" className="flex items-center gap-2 lg:hidden" aria-label={t("nav.homeLink")}>
           <Image src="/icon.svg" alt="" width={28} height={28} className="rounded-md" priority />
-          <span className="font-syne text-lg font-medium text-text">W2W</span>
+          <span className="font-syne text-lg font-medium text-text">SHADE</span>
         </Link>
         <div className="hidden min-w-0 flex-1 text-sm font-medium text-muted lg:block">{activePath(pathname, "/recommendations") ? (language === "tr" ? "Öneriler" : "Recommendations") : activePath(pathname, "/series") ? (language === "tr" ? "Diziler" : "Series") : t(`nav.${navItems.find((item) => activePath(pathname, item.href))?.key || "home"}`)}</div>
         <form onSubmit={submitSearch} role="search" className="relative ml-auto flex h-10 w-[min(48vw,384px)] items-center gap-2 rounded-[10px] border border-border bg-surface px-3 transition-colors duration-150 focus-within:border-accent sm:w-[min(54vw,384px)] lg:ml-0 lg:px-3.5">

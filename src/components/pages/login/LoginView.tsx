@@ -18,29 +18,29 @@ export default function LoginView({ onLogin, t }) {
       <section className="relative hidden min-h-dvh overflow-hidden border-r border-border bg-surface lg:flex" aria-hidden="true">
         <div className="relative z-10 flex w-full flex-col justify-between p-12 xl:p-16">
           <div className="flex items-center gap-2.5">
-            <Image src="/icon.svg" alt="W2W Logo" width={36} height={36} className="h-9 w-9 rounded-md" priority />
-            <span className="font-syne text-lg font-medium text-text">W2W</span>
+            <Image src="/icon.svg" alt="SHADE Logo" width={36} height={36} className="h-9 w-9 rounded-md" priority />
+            <span className="font-syne text-lg font-medium text-text">SHADE</span>
           </div>
           <div className="max-w-lg">
             <Film size={32} className="mb-6 text-muted" strokeWidth={1.5} />
-            <p className="mb-3 text-xs font-medium text-accent">Kişisel film arşivi</p>
+            <p className="mb-3 text-xs font-medium text-accent">SHADE • Shade Helps Audience Discover Entertainment</p>
             <h2 className="font-syne text-5xl font-medium leading-[1.06] text-text xl:text-6xl">
-              İzlediklerini hatırla, sıradakini keşfet
+              Kaydırmayı Bırak, İzlemeye Başla.
             </h2>
           </div>
-          <p className="max-w-xs text-sm leading-6 text-muted">Filmlerini, listelerini ve izleme anılarını tek yerde tut</p>
+          <p className="max-w-xs text-sm leading-6 text-muted">Dijital platformlar arasında saatlerce gezinmeyi bırak. Sana en uygun film ve diziyi saniyeler içinde keşfet.</p>
         </div>
       </section>
 
       <section className="flex min-h-dvh flex-col px-5 py-6 sm:px-8 lg:px-12">
         <div className="flex items-center gap-2.5 lg:hidden">
-          <Image src="/icon.svg" alt="W2W Logo" width={32} height={32} className="h-8 w-8 rounded-md" priority />
-          <span className="font-syne text-base font-medium text-text">W2W</span>
+          <Image src="/icon.svg" alt="SHADE Logo" width={32} height={32} className="h-8 w-8 rounded-md" priority />
+          <span className="font-syne text-base font-medium text-text">SHADE</span>
         </div>
 
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12">
           <div className="mb-8">
-            <p className="mb-2 text-xs font-medium text-accent">W2W</p>
+            <p className="mb-2 text-xs font-medium text-accent">SHADE</p>
             <h1 className="font-syne text-3xl font-medium leading-tight text-text sm:text-4xl">Film arşivine giriş yap</h1>
             <p className="mt-3 max-w-sm text-sm leading-6 text-muted">{t("auth.description")}</p>
           </div>

@@ -26,7 +26,7 @@ async function recordLoginEvent(input: {
 }
 
 export const auth = betterAuth({
-  appName: "W2W",
+  appName: "SHADE",
   database: drizzleAdapter(db, { provider: "pg", schema }),
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
