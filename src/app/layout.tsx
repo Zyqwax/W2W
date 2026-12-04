@@ -1,22 +1,22 @@
 import "./globals.css";
-import { Instrument_Sans, JetBrains_Mono, Newsreader } from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 
-const instrumentSans = Instrument_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
   variable: "--font-inter-family",
 });
 
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin", "latin-ext"],
+  weight: ["500", "600", "700"],
   display: "swap",
   variable: "--font-syne-family",
 });
 
 const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   weight: ["400", "500"],
   display: "swap",
   variable: "--font-mono-family",
@@ -115,7 +115,7 @@ import { NavigationProvider } from "@/context/NavigationContext";
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="tr" className={`h-full antialiased ${instrumentSans.variable} ${newsreader.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
+    <html lang="tr" className={`h-full antialiased ${plusJakartaSans.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
       <body className="min-h-screen flex flex-col bg-[--color-bg] text-[--color-text] font-inter antialiased">
         <ServiceWorkerRegister />
         <AuthProvider>

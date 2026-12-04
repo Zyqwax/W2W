@@ -32,18 +32,18 @@
   --radius-full: 9999px;
 
   /* next/font/google injects these on the root html element. */
-  --font-inter-family: "Instrument Sans", sans-serif;
-  --font-syne-family: "Newsreader", Georgia, serif;
+  --font-inter-family: "Plus Jakarta Sans", sans-serif;
+  --font-syne-family: "Space Grotesk", sans-serif;
   --font-mono-family: "JetBrains Mono", ui-monospace, monospace;
 }
 
 @theme {
   /* New design-system font aliases. */
   --font-inter: var(--font-inter-family), sans-serif;
-  --font-syne: var(--font-syne-family), Georgia, serif;
+  --font-syne: var(--font-syne-family), sans-serif;
 
   /* Existing component aliases retained while the page surfaces migrate. */
-  --font-display: var(--font-syne-family), Georgia, serif;
+  --font-display: var(--font-syne-family), sans-serif;
   --font-body: var(--font-inter-family), sans-serif;
   --font-mono: var(--font-mono-family), ui-monospace, monospace;
 
@@ -138,7 +138,7 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  h1, h2, h3, h4 { font-family: var(--font-syne-family), Georgia, serif; font-weight: 500; letter-spacing: -0.015em; }
+  h1, h2, h3, h4 { font-family: var(--font-syne-family), sans-serif; font-weight: 600; letter-spacing: -0.02em; }
   button, a { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   ::selection { background: rgb(56 189 248 / 22%); color: var(--color-text); }
 
