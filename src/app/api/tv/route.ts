@@ -140,9 +140,18 @@ export async function GET(request: NextRequest) {
   const id = params.get("id");
   const season = params.get("season");
   const query = params.get("q")?.trim();
+  const filter = params.get("filter") || "";
   let path: string;
   if (action === "search" && query && query.length <= 200)
     path = `/search/tv?query=${encodeURIComponent(query)}`;
+  else if (action === "trending")
+    path = "/trending/tv/day";
+  else if (action === "top_rated")
+    path = "/tv/top_rated";
+  else if (action === "genre" && /^\d{1,5}$/.test(filter))
+    path = `/discover/tv?with_genres=${filter}&sort_by=popularity.desc`;
+  else if (action === "year" && /^\d{4}$/.test(filter))
+    path = `/discover/tv?first_air_date_year=${filter}&sort_by=popularity.desc`;
   else if (action === "detail" && validId(id))
     path = `/tv/${id}?append_to_response=credits,videos,watch/providers`;
   else if (
