@@ -1,4 +1,4 @@
-const VERSION = "v3";
+const VERSION = "v4";
 const SHELL_CACHE = `w2w-shell-${VERSION}`;
 const IMAGE_CACHE = `w2w-images-${VERSION}`;
 const PUBLIC_DATA_CACHE = `w2w-public-data-${VERSION}`;
@@ -13,6 +13,8 @@ self.addEventListener("install", (event) => {
       "/icon.svg",
       "/icon-192x192.png",
       "/icon-512x512.png",
+      "/icon-maskable-192x192.png",
+      "/icon-maskable-512x512.png",
     ])),
   );
   self.skipWaiting();
@@ -116,8 +118,13 @@ self.addEventListener("fetch", (event) => {
 
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith("/_next/static/") || url.pathname === "/manifest.json" || url.pathname.startsWith("/icon-")) {
+  if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith(cacheFirst(request, SHELL_CACHE));
+    return;
+  }
+
+  if (url.pathname === "/manifest.json" || url.pathname === "/icon.svg" || url.pathname.startsWith("/icon-")) {
+    event.respondWith(staleWhileRevalidate(request, SHELL_CACHE, event));
     return;
   }
 
