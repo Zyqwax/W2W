@@ -1,9 +1,9 @@
-const VERSION = "v4";
+const VERSION = "v5";
 const SHELL_CACHE = `w2w-shell-${VERSION}`;
 const IMAGE_CACHE = `w2w-images-${VERSION}`;
 const PUBLIC_DATA_CACHE = `w2w-public-data-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
-const MAX_IMAGE_ENTRIES = 400;
+const MAX_IMAGE_ENTRIES = 100;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -46,6 +46,21 @@ async function cacheFirst(request, cacheName) {
   const response = await fetch(request);
   if (response.ok || response.type === "opaque") await cache.put(request, response.clone());
   return response;
+}
+
+async function cacheImageCorsFirst(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  try {
+    // Avoid Chromium's ~7 MB per-entry opaque quota padding by fetching TMDB images with CORS.
+    const corsResponse = await fetch(request.url, { mode: "cors", credentials: "omit" });
+    if (corsResponse.ok) {
+      await cache.put(request, corsResponse.clone());
+      return corsResponse;
+    }
+  } catch {}
+  return fetch(request);
 }
 
 async function trimCache(cacheName, limit) {
@@ -104,7 +119,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (url.hostname === "image.tmdb.org") {
-    event.respondWith(cacheFirst(request, IMAGE_CACHE).then((response) => {
+    event.respondWith(cacheImageCorsFirst(request, IMAGE_CACHE).then((response) => {
       void trimCache(IMAGE_CACHE, MAX_IMAGE_ENTRIES);
       return response;
     }));
