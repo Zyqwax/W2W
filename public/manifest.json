@@ -2,11 +2,11 @@
   "name": "SHADE — Kaydırmayı Bırak, İzlemeye Başla",
   "short_name": "SHADE",
   "description": "Dijital platformlar arasında saatlerce gezinmeyi bırak. Sana en uygun film ve diziyi saniyeler içinde keşfet.",
-  "start_url": "/",
+  "start_url": "/app",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#1B2234",
-  "theme_color": "#09090b",
+  "theme_color": "#0b0f1a",
   "categories": ["entertainment"],
   "icons": [
     {

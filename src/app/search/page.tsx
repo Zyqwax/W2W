@@ -26,6 +26,7 @@ export default function SearchPage() {
   const { user, loading: authLoading, language, region } = useAuth();
   const t = (key: string, values?: Record<string, any>) => translate(language, key, values);
   const searchCacheKey = `w2w_searchResults_${language}_${region}`;
+  const searchResultsQueryKey = `w2w_searchResultsQuery_${language}_${region}`;
   const trendingCacheKey = `w2w_trendingCache_${language}_${region}`;
   const { movies: localMovies } = useAppData();
   const router = useRouter();
@@ -37,8 +38,9 @@ export default function SearchPage() {
   });
   const [results, setResults] = useState(() => {
     if (typeof window !== "undefined") {
+      const savedQuery = sessionStorage.getItem(searchResultsQueryKey) || "";
       const saved = sessionStorage.getItem(searchCacheKey);
-      if (saved) {
+      if (saved && queryInput.trim() && savedQuery === queryInput.trim()) {
         try {
           return JSON.parse(saved);
         } catch {}
@@ -65,10 +67,18 @@ export default function SearchPage() {
   const [quickSaved, setQuickSaved] = useState(null);
   const [quickSaveError, setQuickSaveError] = useState(false);
   const [searchError, setSearchError] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(() => {
+    if (typeof window !== "undefined") {
+      const trimmed = queryInput.trim();
+      const savedQuery = sessionStorage.getItem(searchResultsQueryKey) || "";
+      return Boolean(trimmed) && (savedQuery !== trimmed || results.length === 0);
+    }
+    return false;
+  });
   const [isDebouncing, setIsDebouncing] = useState(false);
   const debounceRef = useRef(null);
   const inputRef = useRef(null);
+  const didAutoSearchRef = useRef(false);
 
   // ── API effects ───────────────────────────────────────────────────────────
   const fetchTrending = useCallback(async () => {
@@ -120,6 +130,7 @@ export default function SearchPage() {
         const newResults = data.results || [];
         setResults(newResults);
         sessionStorage.setItem(searchCacheKey, JSON.stringify(newResults));
+        sessionStorage.setItem(searchResultsQueryKey, searchQuery);
       } catch (error) {
         setSearchError(true);
         console.error("Search error:", error);
@@ -127,7 +138,7 @@ export default function SearchPage() {
         setLoading(false);
       }
     },
-    [language, region, searchCacheKey],
+    [language, region, searchCacheKey, searchResultsQueryKey],
   );
 
   const fetchGenre = useCallback(async (genreId) => {
@@ -200,11 +211,12 @@ export default function SearchPage() {
       setIsDebouncing(false);
       setResults([]);
       sessionStorage.setItem(searchCacheKey, JSON.stringify([]));
+      sessionStorage.setItem(searchResultsQueryKey, "");
       return;
     }
     setIsDebouncing(true);
     debounceRef.current = setTimeout(() => fetchResults(val), SEARCH_DEBOUNCE_MS);
-  }, [fetchResults, searchCacheKey]);
+  }, [fetchResults, searchCacheKey, searchResultsQueryKey]);
   const handleClear = () => {
     setQueryInput("");
     setSelectedGenre(null);
@@ -213,6 +225,7 @@ export default function SearchPage() {
     setResults([]);
     sessionStorage.setItem("w2w_searchQuery", "");
     sessionStorage.setItem(searchCacheKey, JSON.stringify([]));
+    sessionStorage.setItem(searchResultsQueryKey, "");
     clearTimeout(debounceRef.current);
     inputRef.current?.focus();
   };
@@ -222,6 +235,17 @@ export default function SearchPage() {
     clearTimeout(debounceRef.current);
     fetchResults(queryInput);
   };
+
+  useEffect(() => {
+    if (didAutoSearchRef.current || !user) return;
+    didAutoSearchRef.current = true;
+    const trimmed = queryInput.trim();
+    if (!trimmed) return;
+    const savedQuery = typeof window !== "undefined" ? sessionStorage.getItem(searchResultsQueryKey) || "" : "";
+    if (savedQuery !== trimmed || results.length === 0) {
+      fetchResults(trimmed);
+    }
+  }, [user, queryInput, results.length, searchResultsQueryKey, fetchResults]);
 
   useEffect(() => {
     const applyGlobalSearch = (event) => {

@@ -11,15 +11,17 @@ import { translate } from "@/lib/i18n";
 import Avatar from "@/components/ui/Avatar";
 
 const navItems = [
-  { key: "home", href: "/", icon: Home },
+  { key: "home", href: "/app", icon: Home },
   { key: "tv", href: "/series", icon: Tv },
   { key: "discover", href: "/search", icon: Compass },
   { key: "lists", href: "/lists", icon: LayoutList },
   { key: "profile", href: "/profile", icon: User },
 ];
 
+const PUBLIC_ROUTES = new Set(["/", "/login", "/privacy", "/terms", "/data-management"]);
+
 function activePath(pathname, href) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+  return href === "/app" ? pathname === "/app" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function NavigationItem({ item, pathname, label, compact = false }) {
@@ -47,7 +49,7 @@ export default function BottomNav() {
   const { user, language, logout } = useAuth();
   const [queryText, setQueryText] = useState("");
   const t = (key: string, values?: Record<string, any>) => translate(language, key, values);
-  const hidden = !user || pathname === "/login";
+  const hidden = !user || PUBLIC_ROUTES.has(pathname);
 
   const submitSearch = (event) => {
     event.preventDefault();
@@ -65,7 +67,7 @@ export default function BottomNav() {
   return (
     <>
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-border bg-surface px-4 py-6 lg:flex">
-        <Link href="/" aria-label={t("nav.homeLink")} className="mb-8 flex items-center gap-2.5 rounded-[10px] px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+        <Link href="/app" aria-label={t("nav.homeLink")} className="mb-8 flex items-center gap-2.5 rounded-[10px] px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
           <Image src="/icon.svg" alt="" width={28} height={28} className="h-7 w-7 rounded-md" priority />
           <span className="font-syne text-lg font-medium tracking-tight text-text">SHADE</span>
         </Link>
@@ -89,7 +91,7 @@ export default function BottomNav() {
       </aside>
 
       <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-bg px-4 lg:left-64 lg:px-8">
-        <Link href="/" className="flex items-center gap-2 lg:hidden" aria-label={t("nav.homeLink")}>
+        <Link href="/app" className="flex items-center gap-2 lg:hidden" aria-label={t("nav.homeLink")}>
           <Image src="/icon.svg" alt="" width={28} height={28} className="rounded-md" priority />
           <span className="font-syne text-lg font-medium text-text">SHADE</span>
         </Link>

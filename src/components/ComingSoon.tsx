@@ -18,7 +18,7 @@ export default function ComingSoon() {
         <p className="mt-6 text-xs font-medium text-accent">{t("comingSoon.eyebrow")}</p>
         <h1 id="coming-soon-title" className="mt-2 text-3xl font-medium leading-tight tracking-tight text-text sm:text-5xl">{t("comingSoon.title")}</h1>
         <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-muted">{t("comingSoon.description")}</p>
-        <Link href="/" className="mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-accent px-5 text-sm font-medium text-bg transition-[filter] duration-150 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"><ArrowLeft size={16} strokeWidth={1.5} />{t("comingSoon.home")}</Link>
+        <Link href="/app" className="mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-accent px-5 text-sm font-medium text-bg transition-[filter] duration-150 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"><ArrowLeft size={16} strokeWidth={1.5} />{t("comingSoon.home")}</Link>
       </div>
     </section>
   );

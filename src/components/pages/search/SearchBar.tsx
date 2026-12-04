@@ -17,7 +17,7 @@ export default function SearchBar({ queryInput, loading, isDebouncing, inputRef,
           placeholder={placeholder}
           autoComplete="off"
           aria-label={placeholder}
-          className="min-w-0 flex-1 bg-transparent px-3 text-sm text-text outline-none placeholder:text-muted"
+          className="min-w-0 flex-1 bg-transparent px-3 text-sm text-text outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
         />
         {queryInput && (
           <button type="button" onClick={onClear} aria-label={title} className="flex min-h-10 min-w-10 items-center justify-center rounded-[10px] text-muted transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
